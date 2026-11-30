@@ -9,16 +9,48 @@
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
+  <header class="pk-header">
+    <a class="pk-brand" href="./">platform-kit</a>
+    <nav class="pk-nav" aria-label="Components">
+      <a href="https://metal.platform-kit.org/">pk-metal</a>
+      <a href="https://lab.platform-kit.org/">pk-lab</a>
+      <a href="https://github.com/platform-kit-org/kit">kit</a>
+      <a href="https://github.com/platform-kit-org/net">pk-net</a>
+      <a class="pk-nav-org" href="https://github.com/platform-kit-org">GitHub</a>
+    </nav>
+  </header>
   <main class="pk-main">
     <p class="pk-kicker">Bare metal · Kubernetes · Talos Linux</p>
     <h1>platform-kit</h1>
     <p class="pk-tagline">Open-source building blocks for bare-metal Kubernetes platforms.</p>
+    <h2 class="pk-section">Components</h2>
     <ul class="pk-cards">
       <li>
         <a class="pk-card" href="https://metal.platform-kit.org/">
           <p class="pk-card-name">pk-metal</p>
           <p class="pk-card-text">A Kubernetes operator that installs Talos Linux on bare-metal servers through their BMCs. A person approves each change before the operator does it.</p>
           <p class="pk-card-host">metal.platform-kit.org</p>
+        </a>
+      </li>
+      <li>
+        <a class="pk-card" href="https://lab.platform-kit.org/">
+          <p class="pk-card-name">pk-lab</p>
+          <p class="pk-card-text">A virtual site on one workstation: simulated BMCs and QEMU machines. Use it to try the stack and to test a change with no hardware.</p>
+          <p class="pk-card-host">lab.platform-kit.org</p>
+        </a>
+      </li>
+      <li>
+        <a class="pk-card" href="https://github.com/platform-kit-org/kit">
+          <p class="pk-card-name">kit</p>
+          <p class="pk-card-text">The parts that all components share: Go packages, the documentation system and the rules for coding agents.</p>
+          <p class="pk-card-host">github.com/platform-kit-org/kit</p>
+        </a>
+      </li>
+      <li>
+        <a class="pk-card" href="https://github.com/platform-kit-org/net">
+          <p class="pk-card-name">pk-net <span class="pk-chip">planned</span></p>
+          <p class="pk-card-text">The network layer: an operator for the switches of a site.</p>
+          <p class="pk-card-host">github.com/platform-kit-org/net</p>
         </a>
       </li>
     </ul>
