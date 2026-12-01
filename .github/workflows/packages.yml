@@ -1,0 +1,85 @@
+# The site of platform-kit: the pages, the release pages and the feeds. The
+# program pk-site reads the releases of the components from GitHub, writes the
+# site, and this workflow deploys it to GitHub Pages from the main branch.
+#
+# What starts a run:
+#   workflow_dispatch  the hint of the release workflow of kit, with the
+#                      inputs component, version and repository; or a person
+#   schedule           each day: it finds each release that a hint missed
+#   push               a change on main
+#
+# The site trusts nothing in the hint: pk-site checks that it names a
+# component of the site, and the jobs read each release from GitHub. Actions
+# are pinned to a commit; the tag is in the comment next to it.
+name: packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      component:
+        description: The component of a new release, for example pk-lab. Empty means all.
+        type: string
+        default: ""
+      version:
+        description: The tag of the release, for example v0.1.0.
+        type: string
+        default: ""
+      repository:
+        description: The repository of the release, owner/name.
+        type: string
+        default: ""
+  schedule:
+    - cron: "23 4 * * *"
+  push:
+    branches: [main]
+
+permissions: {}
+
+# One queue for all runs that deploy. A run waits for the run before it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No cache: the job that deploys builds from the module only.
+      - uses: platform-kit-org/kit/.github/actions/setup@d6b04e382fa9b1378705d1a2c5dc779b01982c25
+      - name: Check the hint
+        env:
+          COMPONENT: ${{ inputs.component }}
+          VERSION: ${{ inputs.version }}
+          REPOSITORY: ${{ inputs.repository }}
+        run: go run ./cmd/pk-site hint --component "$COMPONENT" --version "$VERSION" --repository "$REPOSITORY"
+      - name: Read the releases from GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: go run ./cmd/pk-site fetch --out data
+      - name: Write the site
+        run: go run ./cmd/pk-site pages --out _site --static public --data data
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    name: deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

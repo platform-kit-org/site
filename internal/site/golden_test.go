@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/platform-kit-org/site/internal/releases"
 )
 
 var update = flag.Bool("update", false, "write the golden files again")
@@ -61,4 +63,22 @@ func TestGoldenNoRelease(t *testing.T) {
 	out := t.TempDir()
 	require.NoError(t, Build(Config{Out: out, Catalog: catalog}))
 	checkGolden(t, "no-release", out)
+}
+
+// The releases of testdata/data: kit with notes only, pk-lab with four
+// releases (the oldest is only in the release of the site), pk-metal with an
+// image, a security fix, a vulnerability of today and a pre-release that
+// failed a check of the site.
+func TestGoldenReleases(t *testing.T) {
+	catalog, err := Components()
+	require.NoError(t, err)
+	var names []string
+	for _, c := range catalog.Components {
+		names = append(names, c.Name)
+	}
+	set, err := releases.Load(filepath.Join("testdata", "data"), names)
+	require.NoError(t, err)
+	out := t.TempDir()
+	require.NoError(t, Build(Config{Out: out, Catalog: catalog, Releases: set}))
+	checkGolden(t, "releases", out)
 }

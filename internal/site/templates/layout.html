@@ -7,6 +7,9 @@
   <meta name="description" content="{{.Description}}">
   <link rel="icon" href="{{.Root}}favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="{{.Root}}site.css">
+{{- if .Script}}
+  <script src="{{.Root}}releases.js" defer></script>
+{{- end}}
 </head>
 <body>
   <header class="pk-header">
@@ -15,6 +18,7 @@
 {{- range .Catalog.Components}}
       <a href="{{.Site}}">{{.Name}}</a>
 {{- end}}
+      <a href="{{.Root}}releases/"{{if eq .Current "releases/"}} aria-current="page"{{end}}>releases</a>
       <a class="pk-nav-org" href="https://github.com/platform-kit-org">GitHub</a>
     </nav>
   </header>

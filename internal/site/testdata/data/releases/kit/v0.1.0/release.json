@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "component": "kit",
+  "repository": "platform-kit-org/kit",
+  "version": "v0.1.0",
+  "number": "0.1.0",
+  "prerelease": false,
+  "first": true,
+  "previous": "",
+  "date": "2026-12-14T10:00:00Z",
+  "commit": "558c282bf0ea18d53ae265bdd63ba5bd8ffd08f8",
+  "summary": "The shared parts at a version: the Go packages, the docs system and the harness.",
+  "notes": {
+    "path": "docs/src/content/docs/project/releases/v0.1.0.md",
+    "url": "https://kit.platform-kit.org/project/releases/v0.1.0/",
+    "markdown": "kit v0.1.0 is the first version of the shared parts of platform-kit.\n\n## What you get\n\n- The Go packages `bmc`, `poll` and `testpki`.\n- The docs system and the harness.\n\nAll changes: [v0.1.0](https://github.com/platform-kit-org/kit/commits/v0.1.0)\n",
+    "sections": [
+      "What you get"
+    ],
+    "security": false,
+    "steps": [],
+    "words": 34
+  },
+  "history": "https://github.com/platform-kit-org/kit/commits/v0.1.0",
+  "build": {
+    "go": "",
+    "kit": "3f2a9c1b8e4d5f60718293a4b5c6d7e8f9012345",
+    "workflow": "platform-kit-org/kit/.github/workflows/release.yml",
+    "run": "https://github.com/platform-kit-org/kit/actions/runs/1/attempts/1",
+    "snapshot": false
+  },
+  "dependencies": [],
+  "assets": [
+    {
+      "name": "kit_0.1.0_checksums.txt",
+      "kind": "checksums",
+      "url": "https://github.com/platform-kit-org/kit/releases/download/v0.1.0/kit_0.1.0_checksums.txt"
+    },
+    {
+      "name": "kit_0.1.0_checksums.txt.asc",
+      "kind": "signature",
+      "url": "https://github.com/platform-kit-org/kit/releases/download/v0.1.0/kit_0.1.0_checksums.txt.asc"
+    },
+    {
+      "name": "kit_0.1.0_provenance.sigstore.json",
+      "kind": "provenance",
+      "url": "https://github.com/platform-kit-org/kit/releases/download/v0.1.0/kit_0.1.0_provenance.sigstore.json"
+    },
+    {
+      "name": "kit_0.1.0_release.json",
+      "kind": "index",
+      "url": "https://github.com/platform-kit-org/kit/releases/download/v0.1.0/kit_0.1.0_release.json"
+    }
+  ],
+  "evidence": {
+    "checksums": "kit_0.1.0_checksums.txt",
+    "signature": "kit_0.1.0_checksums.txt.asc",
+    "provenance": "kit_0.1.0_provenance.sigstore.json",
+    "sboms": [],
+    "sbom_attestations": "",
+    "openvex": ""
+  },
+  "image": null,
+  "package": null
+}

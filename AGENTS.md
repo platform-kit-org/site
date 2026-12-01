@@ -5,6 +5,13 @@ apex site, platform-kit.org. The program `pk-site` (`cmd/pk-site`) writes the
 pages from the templates in `internal/site/templates` and copies the static
 files of `public/`. GitHub Pages serves the result.
 
+The release pages (`/releases/`) and the Atom feeds come from the releases
+of the components. `pk-site fetch` reads `release.json` of each release (the
+contract of kit, `github.com/platform-kit-org/kit/release`) into a data
+folder. `internal/releases` has the layout of that folder. The workflow
+`packages` runs both on each hint of the release workflow of kit, each day
+and on each push to main.
+
 ## Commands
 
 Run tasks from the repository root. `mise tasks` lists them.
@@ -13,7 +20,7 @@ Run tasks from the repository root. `mise tasks` lists them.
 | --- | --- |
 | `mise run test` | Each change to Go code or to a template. |
 | `go test ./internal/site -update` | After a change to a template or to the components. It writes the golden files again. Read the diff. |
-| `mise run pages` | To see the site: it writes `_site/`. |
+| `mise run fetch`, then `mise run pages` | To see the site with the releases of today: it writes `data/` and `_site/`. |
 | `mise run lint` | Before each commit: the common files, golangci-lint, shellcheck, the workflow lint, govulncheck. |
 
 ## Rules of this repository
@@ -24,6 +31,8 @@ catches it.
 | Rule | What went wrong without it | The check |
 | --- | --- | --- |
 | A change of a page comes with new golden files. Read their diff. | The site shows a page that nobody read. | `TestGolden*` (`go test ./internal/site`). |
+| The release pages show the notes of a component word for word, and never its raw HTML. | A release could put a script into the site. | `TestMarkdownDropsRawHTML`. |
+| A fixture of `internal/site/testdata/data` matches the schema of kit. | The pages read a file that no release has. | `releases.Load` in `TestGoldenReleases`. |
 
 <!-- kit:begin agents -->
 ## The common files

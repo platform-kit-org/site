@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pk-lab v0.1.0 · platform-kit</title>
+  <meta name="description" content="A rack on your workstation: a network, UEFI machines and simulated BMCs, from one file.">
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../site.css">
+  <script src="../../../releases.js" defer></script>
+</head>
+<body>
+  <header class="pk-header">
+    <a class="pk-brand" href="../../../">platform-kit</a>
+    <nav class="pk-nav" aria-label="Components">
+      <a href="https://metal.platform-kit.org/">pk-metal</a>
+      <a href="https://lab.platform-kit.org/">pk-lab</a>
+      <a href="https://kit.platform-kit.org/">kit</a>
+      <a href="https://github.com/platform-kit-org/net">pk-net</a>
+      <a href="../../../releases/" aria-current="page">releases</a>
+      <a class="pk-nav-org" href="https://github.com/platform-kit-org">GitHub</a>
+    </nav>
+  </header>
+  <main class="pk-main">
+    <p class="pk-crumbs"><a href="../../">releases</a> / <a href="../">pk-lab</a> / v0.1.0</p>
+    <p class="pk-kicker">pk-lab · 17 December 2026 · channel testing</p>
+    <h1>pk-lab v0.1.0</h1>
+    <p class="pk-tagline">A rack on your workstation: a network, UEFI machines and simulated BMCs, from one file.</p>
+    <p class="pk-badges"> <span class="pk-badge">first release</span></p>
+    <p class="pk-check">Checked by the site on 17 Dec 2026: provenance from the kit workflow at 3f2a9c1, checksums signed by the release subkey 5C2E 0B71 9A44 D3F8, the release attestation of GitHub and install tests on Fedora 45, Debian 13 and Ubuntu 26.04 (amd64, arm64). <a href="#verify">Check it yourself</a></p>
+    <h2>Install</h2>
+    <div class="pk-tabs" data-tabs>
+      <div class="pk-tablist" role="tablist" aria-label="Ways to install" hidden>
+        <button type="button" role="tab" id="tab-deb" aria-controls="panel-deb" aria-selected="true" tabindex="0">Debian and Ubuntu</button>
+        <button type="button" role="tab" id="tab-rpm" aria-controls="panel-rpm" aria-selected="false" tabindex="-1">Fedora</button>
+        <button type="button" role="tab" id="tab-archive" aria-controls="panel-archive" aria-selected="false" tabindex="-1">Archive</button>
+      </div>
+      <section class="pk-tabpanel" id="panel-deb" role="tabpanel" aria-labelledby="tab-deb" tabindex="0">
+        <h3 class="pk-tabtitle">Debian and Ubuntu</h3>
+        <pre><code>sudo apt update
+sudo apt install pk-lab=0.1.0-1</code></pre>
+      </section>
+      <section class="pk-tabpanel" id="panel-rpm" role="tabpanel" aria-labelledby="tab-rpm" tabindex="0">
+        <h3 class="pk-tabtitle">Fedora</h3>
+        <pre><code>sudo dnf install pk-lab-0.1.0</code></pre>
+      </section>
+      <section class="pk-tabpanel" id="panel-archive" role="tabpanel" aria-labelledby="tab-archive" tabindex="0">
+        <h3 class="pk-tabtitle">Archive</h3>
+        <pre><code>curl -fsSLO https://github.com/platform-kit-org/lab/releases/download/v0.1.0/pk-lab_0.1.0_linux_amd64.tar.gz
+tar -xzf pk-lab_0.1.0_linux_amd64.tar.gz
+sudo install -m 0755 pk-lab /usr/local/bin/</code></pre>
+        <p class="pk-note">For other Linux systems, and for arm64 with the file <code>pk-lab_0.1.0_linux_arm64.tar.gz</code>. Verify the archive first: <a href="#verify">Verify a download</a>.</p>
+      </section>
+    </div>
+    <p>First time? <a href="../../../packages/">Add the repositories</a>.</p>
+    <h2 id="notes">Release notes</h2>
+    <p class="pk-note">The same text as on GitHub and in the docs.</p>
+    <div class="pk-prose pk-notes">
+<p>pk-lab makes a small rack on one Linux workstation from one file: a network, a kind cluster if you need one, and UEFI virtual machines under QEMU. Each machine has a simulated BMC that speaks Redfish.</p>
+<h3>What you get</h3>
+<ul>
+<li>One program, <code>pk-lab</code>: doctor, render, up, status, collect, down, reset.</li>
+<li>Simulated BMCs of three models, and the conformance checks that a BMC client must pass on each.</li>
+</ul>
+<h3>Limits</h3>
+<ul>
+<li>One lab on one workstation at a time. It needs Docker Engine, QEMU, KVM and root for the network.</li>
+</ul>
+<p>All changes: <a href="https://github.com/platform-kit-org/lab/commits/v0.1.0">v0.1.0</a></p>
+
+    </div>
+    <h2>Packages in testing</h2>
+    <table class="pk-table">
+      <thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">Install test</th></tr></thead>
+      <tbody>
+        <tr><td><a href="../../../packages/deb/pool/main/p/pk-lab/pk-lab_0.1.0-1_amd64.deb">pk-lab_0.1.0-1_amd64.deb</a></td><td>3.3 MB</td><td>✓ Debian 13 ✓ Ubuntu 26.04</td></tr>
+        <tr><td><a href="../../../packages/deb/pool/main/p/pk-lab/pk-lab_0.1.0-1_arm64.deb">pk-lab_0.1.0-1_arm64.deb</a></td><td>3.0 MB</td><td>✓ Debian 13 ✓ Ubuntu 26.04</td></tr>
+        <tr><td><a href="../../../packages/rpm/testing/pk-lab-0.1.0-1.fc45.x86_64.rpm">pk-lab-0.1.0-1.fc45.x86_64.rpm</a></td><td>3.4 MB</td><td>✓ Fedora 45</td></tr>
+        <tr><td><a href="../../../packages/rpm/testing/pk-lab-0.1.0-1.fc45.aarch64.rpm">pk-lab-0.1.0-1.fc45.aarch64.rpm</a></td><td>3.1 MB</td><td>✓ Fedora 45</td></tr>
+      </tbody>
+    </table>
+    <p class="pk-note">Built from the source archive of the release with dpkg-buildpackage and rpmbuild, after Debian Policy and the Fedora Packaging Guidelines. lintian with the profiles debian and ubuntu: no error, no warning. rpmlint: no error. Record: <a href="https://github.com/platform-kit-org/site/releases/tag/pkg/pk-lab/v0.1.0">site release pkg/pk-lab/v0.1.0</a>.</p>
+    <h2>Files on GitHub</h2>
+    <table class="pk-table pk-files">
+      <thead><tr><th scope="col">File</th><th scope="col">What it is</th><th scope="col">Size</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://github.com/platform-kit-org/lab/releases/download/v0.1.0/pk-lab_0.1.0_linux_amd64.tar.gz">pk-lab_0.1.0_linux_amd64.tar.gz</a><br><a href="https://github.com/platform-kit-org/lab/releases/download/v0.1.0/pk-lab_0.1.0_linux_arm64.tar.gz">pk-lab_0.1.0_linux_arm64.tar.gz</a></td><td>The program, completions, man pages</td><td>2 × 4.2 MB</td></tr>
+        <tr><td><a href="https://github.com/platform-kit-org/lab/releases/download/v0.1.0/pk-lab_0.1.0_checksums.txt">pk-lab_0.1.0_checksums.txt</a><br><a href="https://github.com/platform-kit-org/lab/releases/download/v0.1.0/pk-lab_0.1.0_checksums.txt.asc">pk-lab_0.1.0_checksums.txt.asc</a></td><td>SHA-256 of each file, OpenPGP signature</td><td></td></tr>
+        <tr><td><a href="https://github.com/platform-kit-org/lab/releases/download/v0.1.0/pk-lab_0.1.0_linux_amd64.cdx.json">pk-lab_0.1.0_linux_amd64.cdx.json</a><br><a href="https://github.com/platform-kit-org/lab/releases/download/v0.1.0/pk-lab_0.1.0_linux_amd64.spdx.json">pk-lab_0.1.0_linux_amd64.spdx.json</a><br><a href="https://github.com/platform-kit-org/lab/releases/download/v0.1.0/pk-lab_0.1.0_linux_arm64.cdx.json">pk-lab_0.1.0_linux_arm64.cdx.json</a><br><a href="https://github.com/platform-kit-org/lab/releases/download/v0.1.0/pk-lab_0.1.0_linux_arm64.spdx.json">pk-lab_0.1.0_linux_arm64.spdx.json</a></td><td>SBOM of each archive, in SPDX and CycloneDX</td><td>4 × 89 KB</td></tr>
+        <tr><td><a href="https://github.com/platform-kit-org/lab/releases/download/v0.1.0/pk-lab_0.1.0_provenance.sigstore.json">pk-lab_0.1.0_provenance.sigstore.json</a></td><td>SLSA v1 provenance of all files</td><td></td></tr>
+        <tr><td><a href="https://github.com/platform-kit-org/lab/releases/download/v0.1.0/pk-lab_0.1.0_sbom.sigstore.json">pk-lab_0.1.0_sbom.sigstore.json</a></td><td>Signed SBOM attestations of the archives</td><td></td></tr>
+        <tr><td><a href="https://github.com/platform-kit-org/lab/releases/download/v0.1.0/pk-lab_0.1.0.openvex.json">pk-lab_0.1.0.openvex.json</a></td><td>The known vulnerabilities on the release day.</td><td>3 KB</td></tr>
+        <tr><td><a href="https://github.com/platform-kit-org/lab/releases/download/v0.1.0/pk-lab_0.1.0_source.tar.gz">pk-lab_0.1.0_source.tar.gz</a></td><td>The source with all Go modules. The packages come from it.</td><td>860 KB</td></tr>
+        <tr><td><a href="https://github.com/platform-kit-org/lab/releases/download/v0.1.0/pk-lab_0.1.0_release.json">pk-lab_0.1.0_release.json</a></td><td>The index of this release, for tools</td><td></td></tr>
+      </tbody>
+    </table>
+    <h2 id="verify">Verify a download</h2>
+    <pre><code>curl -fsSL https://platform-kit.org/packages/platform-kit.asc | gpg --import
+gpg --verify pk-lab_0.1.0_checksums.txt.asc pk-lab_0.1.0_checksums.txt
+sha256sum -c --ignore-missing pk-lab_0.1.0_checksums.txt
+gh attestation verify pk-lab_0.1.0_linux_amd64.tar.gz -R platform-kit-org/lab \
+  --signer-workflow platform-kit-org/kit/.github/workflows/release.yml
+gh release verify v0.1.0 -R platform-kit-org/lab</code></pre>
+    <h2>Built from</h2>
+    <dl class="pk-facts">
+      <dt>Source</dt><dd><a href="https://github.com/platform-kit-org/lab/commit/89b443ad1a517c38c6364b93102a5f2a6c019712">platform-kit-org/lab 89b443a</a></dd>
+      <dt>Go</dt><dd>go1.27.3</dd>
+      <dt>kit</dt><dd><a href="https://pkg.go.dev/github.com/platform-kit-org/kit@v0.1.0">v0.1.0</a></dd>
+    </dl>
+    <p class="pk-links"><a href="https://github.com/platform-kit-org/lab/releases/tag/v0.1.0">GitHub release</a> <a href="https://lab.platform-kit.org/project/releases/v0.1.0/">Docs page</a> <a href="../">All releases of pk-lab</a> <a href="../feed.xml">Atom feed</a></p>
+  </main>
+  <footer class="pk-footer">
+    <nav class="pk-legal" aria-label="Legal">
+      <a href="../../../legal-notice/">Legal notice</a>
+      <a href="../../../privacy/">Privacy policy</a>
+    </nav>
+  </footer>
+</body>
+</html>

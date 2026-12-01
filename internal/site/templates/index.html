@@ -9,6 +9,9 @@
         <a class="pk-card" href="{{.Site}}">
           <p class="pk-card-name">{{.Name}}{{if .Planned}} <span class="pk-chip">planned</span>{{end}}</p>
           <p class="pk-card-text">{{.Text}}</p>
+{{- with index $.Data .Name}}
+          <p class="pk-card-version">newest {{.}}</p>
+{{- end}}
           <p class="pk-card-host">{{.Host}}</p>
         </a>
       </li>

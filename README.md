@@ -1,8 +1,9 @@
 # site
 
 The apex site of [platform-kit](https://platform-kit.org/): the start page,
-the legal notice and the privacy policy. The program `pk-site` writes the
-pages, and GitHub Pages serves them from this repository.
+the release pages of each component with their Atom feeds, the legal notice
+and the privacy policy. The program `pk-site` writes the pages, and GitHub
+Pages serves them from this repository.
 
 ## Status
 

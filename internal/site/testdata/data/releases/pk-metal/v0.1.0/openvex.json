@@ -1,0 +1,8 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "govulncheck/vex:d2cdef0d633782d80144894366f372318518af296fe207873d0c87d2a813f177",
+  "author": "https://github.com/platform-kit-org/metal",
+  "timestamp": "2026-12-18T08:59:00Z",
+  "version": 1,
+  "tooling": "https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck"
+}

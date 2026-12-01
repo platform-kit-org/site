@@ -1,0 +1,160 @@
+{
+  "format": 1,
+  "component": "pk-lab",
+  "repository": "platform-kit-org/lab",
+  "version": "v0.1.1",
+  "tag": "pkg/pk-lab/v0.1.1",
+  "date": "2027-01-05T10:00:00Z",
+  "site": "19e43f794495f5468c84b87caa34b453f71677d7",
+  "run": "https://github.com/platform-kit-org/site/actions/runs/2/attempts/1",
+  "source": {
+    "archive": "pk-lab_0.1.1_source.tar.gz",
+    "sha256": "45d3a60e2cf2fcc1bfd652a14abb782adc547e135b117285500e3bedff0e1559",
+    "commit": "3ff7eeaa5ab1b11989a3eff64057efeb3374288a"
+  },
+  "verify": {
+    "date": "2027-01-05T10:00:00Z",
+    "workflow": "platform-kit-org/kit/.github/workflows/release.yml@3f2a9c1b8e4d5f60718293a4b5c6d7e8f9012345",
+    "signature": "0F1E2D3C4B5A69788796A5B45C2E0B719A44D3F8",
+    "release_attestation": true
+  },
+  "deb": {
+    "version": "0.1.1-1",
+    "image": "debian:latest",
+    "system": "Debian 13",
+    "go": "go1.27.3",
+    "go_from": "go.dev",
+    "lint": "lintian with the profiles debian and ubuntu: no error, no warning."
+  },
+  "rpm": {
+    "version": "0.1.1-1.fc45",
+    "image": "fedora:latest",
+    "system": "Fedora 45",
+    "go": "go1.27.3",
+    "go_from": "Fedora",
+    "lint": "rpmlint: no error."
+  },
+  "signing": "7E3F11AA22BB33CC44DD55EE8D4176A0E2C91B35",
+  "files": [
+    {
+      "name": "pk-lab_0.1.1-1_amd64.deb",
+      "kind": "deb",
+      "arch": "amd64",
+      "size": 3300000,
+      "sha256": "3607c4f60be85c01eb4d9704be7fe394184ad7d54edeb89e1a8db9c73c370991"
+    },
+    {
+      "name": "pk-lab_0.1.1-1_arm64.deb",
+      "kind": "deb",
+      "arch": "arm64",
+      "size": 3000000,
+      "sha256": "ff4d1860179002c8ff2db7f1d515ea71cd4ce0835399ebb6b84e0d198a8b4737"
+    },
+    {
+      "name": "pk-lab-0.1.1-1.fc45.x86_64.rpm",
+      "kind": "rpm",
+      "arch": "amd64",
+      "size": 3400000,
+      "sha256": "8c67513a95a8597de3e816d96916760793640b3f4c40e1991e6e7bbb4221f27a"
+    },
+    {
+      "name": "pk-lab-0.1.1-1.fc45.aarch64.rpm",
+      "kind": "rpm",
+      "arch": "arm64",
+      "size": 3100000,
+      "sha256": "55008b6deca3fdf7e5583307feedb92e5f1381a3400876b491869f5e5d094c78"
+    },
+    {
+      "name": "pk-lab_0.1.1-1.dsc",
+      "kind": "dsc",
+      "size": 2000,
+      "sha256": "9e9e679c436293f82e744adb548b0deb92df19caae0ed991e5a55d43d7c1e17e"
+    },
+    {
+      "name": "pk-lab_0.1.1.orig.tar.gz",
+      "kind": "orig",
+      "size": 860000,
+      "sha256": "1a514d7678c4e7f626561f940e3fddcb7253204399df06fec63cb762e94e235c"
+    },
+    {
+      "name": "pk-lab_0.1.1-1.debian.tar.xz",
+      "kind": "debian",
+      "size": 4000,
+      "sha256": "992e8c34f7454ecc9b976f0f1fcfd782dc0e6ed56f686fe1d9754f30f212b753"
+    },
+    {
+      "name": "pk-lab-0.1.1-1.fc45.src.rpm",
+      "kind": "srpm",
+      "size": 870000,
+      "sha256": "049b4148f7794de88712f9dec95c163939836ea867ccdd9c56682fe593630731"
+    },
+    {
+      "name": "SHA256SUMS",
+      "kind": "sums",
+      "size": 1000,
+      "sha256": "e6351d3766186d2b4d187ee3c1613bf7516a35fd9b3207d9bf72fc7c2576e076"
+    },
+    {
+      "name": "SHA256SUMS.asc",
+      "kind": "signature",
+      "size": 900,
+      "sha256": "f15cd713d1260f5491234c46bdc2aae0a9ff95a23777cac1a556eff63a37c09e"
+    },
+    {
+      "name": "pk-lab_0.1.1_packages.sigstore.json",
+      "kind": "provenance",
+      "size": 9000,
+      "sha256": "fdbcf156c66c66ae8d4823bd1af1d7fec895019b04ec71ab8f677c8253c13a18"
+    }
+  ],
+  "tests": [
+    {
+      "system": "Fedora 45",
+      "image": "fedora:latest",
+      "arch": "amd64",
+      "package": "pk-lab-0.1.1-1.fc45",
+      "output": "pk-lab v0.1.1 (3ff7eeaa5ab1) go1.27.3 linux/amd64",
+      "passed": true
+    },
+    {
+      "system": "Debian 13",
+      "image": "debian:latest",
+      "arch": "amd64",
+      "package": "pk-lab 0.1.1-1",
+      "output": "pk-lab v0.1.1 (3ff7eeaa5ab1) go1.27.3 linux/amd64",
+      "passed": true
+    },
+    {
+      "system": "Ubuntu 26.04",
+      "image": "ubuntu:26.04",
+      "arch": "amd64",
+      "package": "pk-lab 0.1.1-1",
+      "output": "pk-lab v0.1.1 (3ff7eeaa5ab1) go1.27.3 linux/amd64",
+      "passed": true
+    },
+    {
+      "system": "Fedora 45",
+      "image": "fedora:latest",
+      "arch": "arm64",
+      "package": "pk-lab-0.1.1-1.fc45",
+      "output": "pk-lab v0.1.1 (3ff7eeaa5ab1) go1.27.3 linux/arm64",
+      "passed": true
+    },
+    {
+      "system": "Debian 13",
+      "image": "debian:latest",
+      "arch": "arm64",
+      "package": "pk-lab 0.1.1-1",
+      "output": "pk-lab v0.1.1 (3ff7eeaa5ab1) go1.27.3 linux/arm64",
+      "passed": true
+    },
+    {
+      "system": "Ubuntu 26.04",
+      "image": "ubuntu:26.04",
+      "arch": "arm64",
+      "package": "pk-lab 0.1.1-1",
+      "output": "pk-lab v0.1.1 (3ff7eeaa5ab1) go1.27.3 linux/arm64",
+      "passed": true
+    }
+  ]
+}

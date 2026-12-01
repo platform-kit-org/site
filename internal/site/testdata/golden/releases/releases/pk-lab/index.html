@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pk-lab releases · platform-kit</title>
+  <meta name="description" content="A virtual site on one workstation: simulated BMCs and QEMU machines. Use it to try the stack and to test a change with no hardware.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../site.css">
+  <script src="../../releases.js" defer></script>
+</head>
+<body>
+  <header class="pk-header">
+    <a class="pk-brand" href="../../">platform-kit</a>
+    <nav class="pk-nav" aria-label="Components">
+      <a href="https://metal.platform-kit.org/">pk-metal</a>
+      <a href="https://lab.platform-kit.org/">pk-lab</a>
+      <a href="https://kit.platform-kit.org/">kit</a>
+      <a href="https://github.com/platform-kit-org/net">pk-net</a>
+      <a href="../../releases/" aria-current="page">releases</a>
+      <a class="pk-nav-org" href="https://github.com/platform-kit-org">GitHub</a>
+    </nav>
+  </header>
+  <main class="pk-main">
+    <p class="pk-crumbs"><a href="../">releases</a> / pk-lab</p>
+    <p class="pk-kicker">Component · newest v0.1.2</p>
+    <h1>pk-lab</h1>
+    <p class="pk-tagline">A virtual site on one workstation: simulated BMCs and QEMU machines. Use it to try the stack and to test a change with no hardware.</p>
+    <p class="pk-links"><a href="https://lab.platform-kit.org/">Docs: lab.platform-kit.org</a> <a href="https://github.com/platform-kit-org/lab">GitHub</a> <a href="feed.xml">Atom feed</a></p>
+    <h2>Newest release</h2>
+    <p class="pk-newest-line"><a href="v0.1.2/">v0.1.2</a> <span class="pk-date">20 January 2027</span> <span class="pk-badge pk-badge-steps">1 step</span></p>
+    <p>The lab file needs a name for each network. <a href="v0.1.2/#notes">Release notes</a></p>
+    <p class="pk-pre">No newer pre-release.</p>
+    <h2>Install</h2>
+    <div class="pk-tabs" data-tabs>
+      <div class="pk-tablist" role="tablist" aria-label="Ways to install" hidden>
+        <button type="button" role="tab" id="tab-deb" aria-controls="panel-deb" aria-selected="true" tabindex="0">Debian and Ubuntu</button>
+        <button type="button" role="tab" id="tab-rpm" aria-controls="panel-rpm" aria-selected="false" tabindex="-1">Fedora</button>
+        <button type="button" role="tab" id="tab-archive" aria-controls="panel-archive" aria-selected="false" tabindex="-1">Archive</button>
+      </div>
+      <section class="pk-tabpanel" id="panel-deb" role="tabpanel" aria-labelledby="tab-deb" tabindex="0">
+        <h3 class="pk-tabtitle">Debian and Ubuntu</h3>
+        <pre><code>sudo apt update
+sudo apt install pk-lab</code></pre>
+      </section>
+      <section class="pk-tabpanel" id="panel-rpm" role="tabpanel" aria-labelledby="tab-rpm" tabindex="0">
+        <h3 class="pk-tabtitle">Fedora</h3>
+        <pre><code>sudo dnf install pk-lab</code></pre>
+      </section>
+      <section class="pk-tabpanel" id="panel-archive" role="tabpanel" aria-labelledby="tab-archive" tabindex="0">
+        <h3 class="pk-tabtitle">Archive</h3>
+        <pre><code>curl -fsSLO https://github.com/platform-kit-org/lab/releases/download/v0.1.2/pk-lab_0.1.2_linux_amd64.tar.gz
+tar -xzf pk-lab_0.1.2_linux_amd64.tar.gz
+sudo install -m 0755 pk-lab /usr/local/bin/</code></pre>
+        <p class="pk-note">For other Linux systems, and for arm64 with the file <code>pk-lab_0.1.2_linux_arm64.tar.gz</code>. Verify the archive first: <a href="#verify">Verify a download</a>.</p>
+      </section>
+    </div>
+    <p>First time? <a href="../../packages/">Add the repositories</a>.</p>
+    <h2>Upgrade from an older version</h2>
+    <div class="pk-upgrade" data-upgrade>
+      <p class="pk-upgrade-choice" hidden><label for="have">You have</label> <select id="have">
+        <option value="0">v0.1.0-rc.1</option>
+        <option value="1">v0.1.0</option>
+        <option value="2">v0.1.1</option>
+      </select> The steps up to the newest release:</p>
+      <ol class="pk-upgrade-list">
+        <li data-index="3">
+          <h3>v0.1.2</h3>
+          <ul>
+            <li>Give each network of the lab file a <code>name</code>. <a href="https://lab.platform-kit.org/reference/lab-file/">Lab file</a></li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+    <h2>All releases</h2>
+    <table class="pk-table">
+      <thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Summary</th><th scope="col">Packages</th></tr></thead>
+      <tbody>
+        <tr><td><a href="v0.1.2/">v0.1.2</a></td><td>20 Jan 2027</td><td>The lab file needs a name for each network. <span class="pk-badge pk-badge-steps">1 step</span></td><td>testing</td></tr>
+        <tr><td><a href="v0.1.1/">v0.1.1</a></td><td>5 Jan 2027</td><td>A fix for the start of a machine with two disks.</td><td>testing</td></tr>
+        <tr><td><a href="v0.1.0/">v0.1.0</a></td><td>17 Dec 2026</td><td>A rack on your workstation: a network, UEFI machines and simulated BMCs, from one file. <span class="pk-badge">first release</span></td><td>testing</td></tr>
+        <tr class="pk-row-pre"><td><a href="v0.1.0-rc.1/">v0.1.0-rc.1</a></td><td>15 Dec 2026</td><td>A rehearsal of v0.1.0. <span class="pk-badge">first release</span> <span class="pk-badge">pre-release</span></td><td>GitHub</td></tr>
+      </tbody>
+    </table>
+    <h2>The package</h2>
+    <dl class="pk-facts">
+      <dt>Name</dt><dd>pk-lab</dd>
+      <dt>Files</dt><dd>/usr/bin/pk-lab, a man page for each command (man pk-lab, man pk-lab-&lt;command&gt;), completions for bash, zsh and fish</dd>
+      <dt>Needs</dt><dd>recommends qemu-system &gt;= 6.2, recommends qemu-img, recommends uefi-firmware, recommends iproute, recommends iptables, recommends sudo, recommends curl &gt;= 7.86, recommends yq</dd>
+      <dt>Systems</dt><dd>Debian, Ubuntu, Fedora; amd64 and arm64</dd>
+    </dl>
+    <p class="pk-links"><a href="../">All releases of all components</a> <a href="https://github.com/platform-kit-org/lab">Source on GitHub</a></p>
+  </main>
+  <footer class="pk-footer">
+    <nav class="pk-legal" aria-label="Legal">
+      <a href="../../legal-notice/">Legal notice</a>
+      <a href="../../privacy/">Privacy policy</a>
+    </nav>
+  </footer>
+</body>
+</html>

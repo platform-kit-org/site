@@ -268,3 +268,214 @@ h2 {
   color: var(--pk-link);
   text-decoration: underline;
 }
+
+/* The release pages. */
+
+.pk-card-version {
+  margin: 0.5rem 0 0;
+  font: 0.8rem/1.4 var(--pk-font-mono);
+  color: var(--pk-ink-2);
+}
+
+.pk-crumbs {
+  margin: 0 0 1rem;
+  font: 0.8rem/1.4 var(--pk-font-mono);
+  color: var(--pk-ink-3);
+}
+
+.pk-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 1.5rem 0 0;
+  font: 0.85rem/1.4 var(--pk-font-mono);
+}
+
+.pk-badges,
+.pk-newest-line {
+  margin: 1rem 0 0;
+}
+.pk-badge {
+  display: inline-block;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--pk-rule-strong);
+  border-radius: var(--pk-radius);
+  font: 500 0.7rem/1.6 var(--pk-font-mono);
+  color: var(--pk-ink-2);
+  vertical-align: 0.1em;
+}
+.pk-badge-alert {
+  border-color: #f59e0b;
+  color: #f59e0b;
+}
+.pk-badge-steps {
+  border-color: var(--pk-link);
+  color: var(--pk-link);
+}
+@media (prefers-color-scheme: light) {
+  .pk-badge-alert {
+    border-color: #b45309;
+    color: #b45309;
+  }
+}
+
+.pk-check,
+.pk-note,
+.pk-pre {
+  color: var(--pk-ink-2);
+  font-size: 0.9rem;
+}
+
+pre {
+  overflow-x: auto;
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--pk-rule);
+  border-radius: var(--pk-radius-lg);
+  background: var(--pk-paper-2);
+  font: 0.85rem/1.5 var(--pk-font-mono);
+}
+code {
+  font-family: var(--pk-font-mono);
+  font-size: 0.9em;
+}
+
+.pk-tabs {
+  margin: 0.75rem 0;
+}
+.pk-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--pk-rule);
+}
+.pk-tablist [role='tab'] {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: var(--pk-radius) var(--pk-radius) 0 0;
+  background: none;
+  color: var(--pk-ink-2);
+  font: 0.85rem/1.4 var(--pk-font-mono);
+  cursor: pointer;
+}
+.pk-tablist [role='tab'][aria-selected='true'] {
+  border-color: var(--pk-rule);
+  background: var(--pk-paper-2);
+  color: var(--pk-link);
+}
+.pk-tablist [role='tab']:focus-visible,
+.pk-tabpanel:focus-visible {
+  outline: 2px solid var(--pk-link);
+  outline-offset: 2px;
+}
+.pk-tabtitle {
+  margin: 1rem 0 0;
+  font-size: 0.95rem;
+}
+.pk-tabs-js .pk-tabtitle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.pk-table {
+  width: 100%;
+  margin: 0.75rem 0;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.pk-table th,
+.pk-table td {
+  padding: 0.4rem 0.6rem 0.4rem 0;
+  border-bottom: 1px solid var(--pk-rule);
+  text-align: left;
+  vertical-align: top;
+}
+.pk-table th {
+  font: 500 0.75rem/1.4 var(--pk-font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--pk-ink-3);
+}
+.pk-table td:first-child {
+  font-family: var(--pk-font-mono);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.pk-row-pre {
+  opacity: 0.7;
+}
+
+.pk-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.3rem 1rem;
+  margin: 0.75rem 0;
+}
+.pk-facts dt {
+  font: 500 0.8rem/1.6 var(--pk-font-mono);
+  color: var(--pk-ink-3);
+}
+.pk-facts dd {
+  margin: 0;
+  color: var(--pk-ink-2);
+  overflow-wrap: anywhere;
+}
+
+.pk-notes h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.pk-newest,
+.pk-rows {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pk-newest li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  font-family: var(--pk-font-mono);
+}
+.pk-newest-date {
+  color: var(--pk-ink-3);
+}
+.pk-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 1.5rem 0 0;
+  font: 0.85rem/1.4 var(--pk-font-mono);
+}
+.pk-filter a[aria-current='page'] {
+  color: var(--pk-ink);
+}
+.pk-row {
+  display: flex;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--pk-rule);
+}
+.pk-row-date {
+  flex: 0 0 3.5rem;
+  font: 0.8rem/1.9 var(--pk-font-mono);
+  color: var(--pk-ink-3);
+}
+.pk-row-name {
+  font-family: var(--pk-font-mono);
+  font-weight: 600;
+}
+.pk-row-summary {
+  display: block;
+  color: var(--pk-ink-2);
+}
+.pk-upgrade-list h3 {
+  margin: 1rem 0 0.25rem;
+  font: 600 0.95rem/1.4 var(--pk-font-mono);
+}

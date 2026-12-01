@@ -1,6 +1,8 @@
 // Command pk-site writes and checks platform-kit.org.
 //
-//	pk-site pages --out _site [--static public]
+//	pk-site fetch --out data
+//	pk-site pages --out _site [--static public] [--data data]
+//	pk-site hint --component <name> --version <tag> --repository <owner/name>
 //
 // The workflow packages of this repository runs it, and so do the tasks of
 // mise.toml.
@@ -23,6 +25,8 @@ type command struct {
 
 var commands = map[string]command{
 	"pages": {"write the pages of the site", runPages},
+	"fetch": {"read the releases of the components from GitHub into a data folder", runFetch},
+	"hint":  {"check the hint of the release workflow of kit", runHint},
 }
 
 func main() {

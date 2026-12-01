@@ -1,0 +1,170 @@
+{
+  "format": 1,
+  "component": "pk-metal",
+  "repository": "platform-kit-org/metal",
+  "version": "v0.3.0-rc.1",
+  "number": "0.3.0-rc.1",
+  "prerelease": true,
+  "first": false,
+  "previous": "v0.2.0",
+  "date": "2027-01-25T09:00:00Z",
+  "commit": "7704bfd8847191b076f7d18a7767bc9c5b197f42",
+  "summary": "A rehearsal of v0.3.0.",
+  "notes": {
+    "path": "docs/src/content/docs/project/releases/v0.3.0-rc.1.md",
+    "url": "https://metal.platform-kit.org/project/releases/v0.3.0-rc.1/",
+    "markdown": "A rehearsal of v0.3.0.\n\nAll changes: [v0.2.0...v0.3.0-rc.1](https://github.com/platform-kit-org/metal/compare/v0.2.0...v0.3.0-rc.1)\n",
+    "sections": [],
+    "security": false,
+    "steps": [],
+    "words": 7
+  },
+  "history": "https://github.com/platform-kit-org/metal/compare/v0.2.0...v0.3.0-rc.1",
+  "build": {
+    "go": "go1.27.3",
+    "kit": "3f2a9c1b8e4d5f60718293a4b5c6d7e8f9012345",
+    "workflow": "platform-kit-org/kit/.github/workflows/release.yml",
+    "run": "https://github.com/platform-kit-org/metal/actions/runs/1/attempts/1",
+    "snapshot": false
+  },
+  "dependencies": [
+    {
+      "module": "github.com/platform-kit-org/kit",
+      "version": "v0.1.0",
+      "commit": ""
+    },
+    {
+      "module": "github.com/platform-kit-org/lab",
+      "version": "v0.1.0",
+      "commit": ""
+    }
+  ],
+  "assets": [
+    {
+      "name": "pk-metal_0.3.0-rc.1.openvex.json",
+      "kind": "openvex",
+      "size": 3000,
+      "sha256": "ae70e0b18bb2deba9096090a5ca79bdd8db653fb20c5cbf5b1fb06a01ccae4f3",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.3.0-rc.1/pk-metal_0.3.0-rc.1.openvex.json"
+    },
+    {
+      "name": "pk-metal_0.3.0-rc.1_checksums.txt",
+      "kind": "checksums",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.3.0-rc.1/pk-metal_0.3.0-rc.1_checksums.txt"
+    },
+    {
+      "name": "pk-metal_0.3.0-rc.1_checksums.txt.asc",
+      "kind": "signature",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.3.0-rc.1/pk-metal_0.3.0-rc.1_checksums.txt.asc"
+    },
+    {
+      "name": "pk-metal_0.3.0-rc.1_install.yaml",
+      "kind": "manifest",
+      "size": 96000,
+      "sha256": "c1b9fcf0889a69292802fc072dca9320d0abb51148e24a243b0a34638b647723",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.3.0-rc.1/pk-metal_0.3.0-rc.1_install.yaml"
+    },
+    {
+      "name": "pk-metal_0.3.0-rc.1_linux_amd64.cdx.json",
+      "kind": "sbom-cyclonedx",
+      "os": "linux",
+      "arch": "amd64",
+      "size": 88000,
+      "sha256": "8b0c2afb2e501e9b5abacf61b8fcc86b0e3b78cdf93b8f3f9834b174628674aa",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.3.0-rc.1/pk-metal_0.3.0-rc.1_linux_amd64.cdx.json"
+    },
+    {
+      "name": "pk-metal_0.3.0-rc.1_linux_amd64.spdx.json",
+      "kind": "sbom-spdx",
+      "os": "linux",
+      "arch": "amd64",
+      "size": 90000,
+      "sha256": "4b60463ca5be05c97c21f41639b1b45fe8860ffa8fa7c3ca538af4cdaf5c989a",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.3.0-rc.1/pk-metal_0.3.0-rc.1_linux_amd64.spdx.json"
+    },
+    {
+      "name": "pk-metal_0.3.0-rc.1_linux_amd64.tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "arch": "amd64",
+      "size": 14100000,
+      "sha256": "348b23222b06e56e6a512d9a618d7a6e75bfe9af43cfe39b1285ad7938045c97",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.3.0-rc.1/pk-metal_0.3.0-rc.1_linux_amd64.tar.gz"
+    },
+    {
+      "name": "pk-metal_0.3.0-rc.1_linux_arm64.cdx.json",
+      "kind": "sbom-cyclonedx",
+      "os": "linux",
+      "arch": "arm64",
+      "size": 88000,
+      "sha256": "0a52ee289f2422974ff0dca513ba2d86005be429f5310c37e1a582f5e61a9dca",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.3.0-rc.1/pk-metal_0.3.0-rc.1_linux_arm64.cdx.json"
+    },
+    {
+      "name": "pk-metal_0.3.0-rc.1_linux_arm64.spdx.json",
+      "kind": "sbom-spdx",
+      "os": "linux",
+      "arch": "arm64",
+      "size": 90000,
+      "sha256": "d3dc26cf782bb4d401922bafb60c50cb690889f8a1f51235278de868d37d1ef4",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.3.0-rc.1/pk-metal_0.3.0-rc.1_linux_arm64.spdx.json"
+    },
+    {
+      "name": "pk-metal_0.3.0-rc.1_linux_arm64.tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "arch": "arm64",
+      "size": 12900000,
+      "sha256": "7a06afab825acda052476eba07fbdb8d6af567408e8560a9ae4d1a4d716776c5",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.3.0-rc.1/pk-metal_0.3.0-rc.1_linux_arm64.tar.gz"
+    },
+    {
+      "name": "pk-metal_0.3.0-rc.1_provenance.sigstore.json",
+      "kind": "provenance",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.3.0-rc.1/pk-metal_0.3.0-rc.1_provenance.sigstore.json"
+    },
+    {
+      "name": "pk-metal_0.3.0-rc.1_release.json",
+      "kind": "index",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.3.0-rc.1/pk-metal_0.3.0-rc.1_release.json"
+    },
+    {
+      "name": "pk-metal_0.3.0-rc.1_sbom.sigstore.json",
+      "kind": "sbom-attestations",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.3.0-rc.1/pk-metal_0.3.0-rc.1_sbom.sigstore.json"
+    },
+    {
+      "name": "pk-metal_0.3.0-rc.1_source.tar.gz",
+      "kind": "source",
+      "size": 11000000,
+      "sha256": "45f22928de22b4e1a0e34071c6bdc076c96a35dfd09cad8f357ebbda0b25dbf3",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.3.0-rc.1/pk-metal_0.3.0-rc.1_source.tar.gz"
+    }
+  ],
+  "evidence": {
+    "checksums": "pk-metal_0.3.0-rc.1_checksums.txt",
+    "signature": "pk-metal_0.3.0-rc.1_checksums.txt.asc",
+    "provenance": "pk-metal_0.3.0-rc.1_provenance.sigstore.json",
+    "sboms": [
+      "pk-metal_0.3.0-rc.1_linux_amd64.cdx.json",
+      "pk-metal_0.3.0-rc.1_linux_amd64.spdx.json",
+      "pk-metal_0.3.0-rc.1_linux_arm64.cdx.json",
+      "pk-metal_0.3.0-rc.1_linux_arm64.spdx.json"
+    ],
+    "sbom_attestations": "pk-metal_0.3.0-rc.1_sbom.sigstore.json",
+    "openvex": "pk-metal_0.3.0-rc.1.openvex.json"
+  },
+  "image": {
+    "name": "ghcr.io/platform-kit-org/pk-metal",
+    "digest": "sha256:d70b22a1e4b660ffb8d3e2ee1acd591fa6a14a0f4e3c34e45d06e8a491bb1cdc",
+    "tag": "v0.3.0-rc.1",
+    "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+    ]
+  },
+  "package": {
+    "requires": [],
+    "recommends": []
+  }
+}

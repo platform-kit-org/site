@@ -1,0 +1,56 @@
+{{define "release"}}
+{{- with .Data}}
+    <p class="pk-crumbs"><a href="../../">releases</a> / <a href="../">{{.Name}}</a> / {{.Version}}</p>
+    <p class="pk-kicker">{{.Kicker}}</p>
+    <h1>{{.Name}} {{.Version}}</h1>
+    <p class="pk-tagline">{{.Summary}}</p>
+{{- if .Badges}}
+    <p class="pk-badges">{{template "badges" .Badges}}</p>
+{{- end}}
+{{- with .Check}}
+    <p class="pk-check">{{.}} <a href="#verify">Check it yourself</a></p>
+{{- end}}
+{{- if .Tabs}}
+    <h2>Install</h2>
+{{- template "tabs" .Tabs}}
+{{- if .Comp.Packages}}
+    <p>First time? <a href="../../../packages/">Add the repositories</a>.{{with .Operator}} The operator:{{range $i, $l := .}}{{if $i}} and{{end}} <a href="{{$l.URL}}">{{$l.Text}}</a>{{end}}.{{end}}</p>
+{{- end}}
+{{- end}}
+    <h2 id="notes">Release notes</h2>
+    <p class="pk-note">The same text as on GitHub{{if .R.Index.Notes.URL}} and in the docs{{end}}.</p>
+    <div class="pk-prose pk-notes">
+{{.Notes}}
+    </div>
+{{- if .Packages}}
+    <h2>Packages{{if eq .Channel "testing"}} in testing{{end}}</h2>
+    <table class="pk-table">
+      <thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">Install test</th></tr></thead>
+      <tbody>
+{{- range .Packages}}
+        <tr><td><a href="{{.File.URL}}">{{.File.Text}}</a></td><td>{{.Size}}</td><td>{{range $i, $t := .Tests}}{{if $i}} {{end}}{{if $t.Passed}}✓{{else}}✗{{end}} {{$t.System}}{{end}}</td></tr>
+{{- end}}
+      </tbody>
+    </table>
+    <p class="pk-note">{{.PkgNote}} Record: <a href="{{siteReleasePage .R.Packages.Tag}}">site release {{.R.Packages.Tag}}</a>.</p>
+{{- end}}
+    <h2>Files on GitHub</h2>
+    <table class="pk-table pk-files">
+      <thead><tr><th scope="col">File</th><th scope="col">What it is</th><th scope="col">Size</th></tr></thead>
+      <tbody>
+{{- range .Files}}
+        <tr><td>{{range $i, $f := .Files}}{{if $i}}<br>{{end}}<a href="{{$f.URL}}">{{$f.Text}}</a>{{end}}</td><td>{{.What}}</td><td>{{.Size}}</td></tr>
+{{- end}}
+      </tbody>
+    </table>
+    <h2 id="verify">Verify a download</h2>
+    <pre><code>{{.Verify}}</code></pre>
+    <h2>Built from</h2>
+    <dl class="pk-facts">
+{{- range .BuiltFrom}}
+      <dt>{{.Name}}</dt><dd>{{.Value}}</dd>
+{{- end}}
+    </dl>
+    <p class="pk-links">{{with .R.GitHub.URL}}<a href="{{.}}">GitHub release</a> {{end}}{{with .R.Index.Notes.URL}}<a href="{{.}}">Docs page</a> {{end}}<a href="../">All releases of {{.Name}}</a> <a href="../feed.xml">Atom feed</a></p>
+{{- end}}
+{{- end}}

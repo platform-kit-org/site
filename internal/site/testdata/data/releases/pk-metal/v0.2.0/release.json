@@ -1,0 +1,181 @@
+{
+  "format": 1,
+  "component": "pk-metal",
+  "repository": "platform-kit-org/metal",
+  "version": "v0.2.0",
+  "number": "0.2.0",
+  "prerelease": false,
+  "first": false,
+  "previous": "v0.1.0",
+  "date": "2027-01-12T10:42:00Z",
+  "commit": "06685f9a373850cc5394731df31b7da8184f7170",
+  "summary": "A security fix for the terminal output, and changes to flags and admission policies.",
+  "notes": {
+    "path": "docs/src/content/docs/project/releases/v0.2.0.md",
+    "url": "https://metal.platform-kit.org/project/releases/v0.2.0/",
+    "markdown": "This release has a security fix for the terminal output of pk-metal. It also changes command-line flags and the admission policies. The steps are in \"Before you upgrade\".\n\n## Before you upgrade\n\n- Change scripts: `backup get -o` is now `--to-file`, `backup decrypt -o` is now `--plaintext-file`, and `boot --force-restart` is gone (use `--yes`). Each long flag needs two dashes.\n- Check the alerts that read manager logs. Each line is JSON now, and the info lines that repeated the audit trail are gone.\n- After you apply the new manifests, delete the policies `talosrollout-approval`, `endpointprofile-guard`, `etcdbackuppolicy-guard` and `taloscluster-credentials-guard`.\n  The policy `admin-guard` has their rules. [Upgrade the operator](https://metal.platform-kit.org/operate/day-2/upgrade-operator/)\n- Install the shell completion again: `pk-metal completion <shell> --help`.\n\n## Security\n\n- pk-metal escapes text from BMCs and clusters before it prints it. Before, a BMC could put control sequences into a serial number or a message, for example to write to your clipboard.\n\n## What changes for you\n\n- `pk-metal status` fails when it may not read rollouts or backup policies. Before, it showed none and gave code 0.\n- `check`, `inventory` and `boot` refuse an empty BMC password when `--user` is set.\n\n## New\n\n- `status` and `top` show the step of a running operation and what it waits for.\n\n## Fixed\n\n- `pk-metal pivot` copies each object as an identity that the copied policies accept.\n\nAll changes: [v0.1.0...v0.2.0](https://github.com/platform-kit-org/metal/compare/v0.1.0...v0.2.0)\n",
+    "sections": [
+      "Before you upgrade",
+      "Security",
+      "What changes for you",
+      "New",
+      "Fixed"
+    ],
+    "security": true,
+    "steps": [
+      "Change scripts: `backup get -o` is now `--to-file`, `backup decrypt -o` is now `--plaintext-file`, and `boot --force-restart` is gone (use `--yes`). Each long flag needs two dashes.",
+      "Check the alerts that read manager logs. Each line is JSON now, and the info lines that repeated the audit trail are gone.",
+      "After you apply the new manifests, delete the policies `talosrollout-approval`, `endpointprofile-guard`, `etcdbackuppolicy-guard` and `taloscluster-credentials-guard`. The policy `admin-guard` has their rules. [Upgrade the operator](https://metal.platform-kit.org/operate/day-2/upgrade-operator/)",
+      "Install the shell completion again: `pk-metal completion <shell> --help`."
+    ],
+    "words": 230
+  },
+  "history": "https://github.com/platform-kit-org/metal/compare/v0.1.0...v0.2.0",
+  "build": {
+    "go": "go1.27.3",
+    "kit": "3f2a9c1b8e4d5f60718293a4b5c6d7e8f9012345",
+    "workflow": "platform-kit-org/kit/.github/workflows/release.yml",
+    "run": "https://github.com/platform-kit-org/metal/actions/runs/1/attempts/1",
+    "snapshot": false
+  },
+  "dependencies": [
+    {
+      "module": "github.com/platform-kit-org/kit",
+      "version": "v0.1.0",
+      "commit": ""
+    },
+    {
+      "module": "github.com/platform-kit-org/lab",
+      "version": "v0.1.0",
+      "commit": ""
+    }
+  ],
+  "assets": [
+    {
+      "name": "pk-metal_0.2.0.openvex.json",
+      "kind": "openvex",
+      "size": 3000,
+      "sha256": "00589aa72f228661c95811973c73476e436a40dfacc7694e4b88a63d40bd5f7a",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.2.0/pk-metal_0.2.0.openvex.json"
+    },
+    {
+      "name": "pk-metal_0.2.0_checksums.txt",
+      "kind": "checksums",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.2.0/pk-metal_0.2.0_checksums.txt"
+    },
+    {
+      "name": "pk-metal_0.2.0_checksums.txt.asc",
+      "kind": "signature",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.2.0/pk-metal_0.2.0_checksums.txt.asc"
+    },
+    {
+      "name": "pk-metal_0.2.0_install.yaml",
+      "kind": "manifest",
+      "size": 96000,
+      "sha256": "bdecb2c8a3f1e171f2714933f208b95d4352a1954ab82a0ada7b8e0e726c7052",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.2.0/pk-metal_0.2.0_install.yaml"
+    },
+    {
+      "name": "pk-metal_0.2.0_linux_amd64.cdx.json",
+      "kind": "sbom-cyclonedx",
+      "os": "linux",
+      "arch": "amd64",
+      "size": 88000,
+      "sha256": "dfebb0b610b57c32cc6e94ddd63d3b036af48447b22bbd38bfcf9f3490b8d8fa",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.2.0/pk-metal_0.2.0_linux_amd64.cdx.json"
+    },
+    {
+      "name": "pk-metal_0.2.0_linux_amd64.spdx.json",
+      "kind": "sbom-spdx",
+      "os": "linux",
+      "arch": "amd64",
+      "size": 90000,
+      "sha256": "c82658a93b61d894fddaac2cdfa414686526c9f3fe928a5cf94ea9d47e6b337f",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.2.0/pk-metal_0.2.0_linux_amd64.spdx.json"
+    },
+    {
+      "name": "pk-metal_0.2.0_linux_amd64.tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "arch": "amd64",
+      "size": 14100000,
+      "sha256": "773efcbead23a97ba5ce089a3cb29a9cffadde328a7b4e06e854cfa628fe37f5",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.2.0/pk-metal_0.2.0_linux_amd64.tar.gz"
+    },
+    {
+      "name": "pk-metal_0.2.0_linux_arm64.cdx.json",
+      "kind": "sbom-cyclonedx",
+      "os": "linux",
+      "arch": "arm64",
+      "size": 88000,
+      "sha256": "fb2dbc07a6b6d946f27e8838ce9a036cc1eda872fbfcdb8f38b2b262a56c35c1",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.2.0/pk-metal_0.2.0_linux_arm64.cdx.json"
+    },
+    {
+      "name": "pk-metal_0.2.0_linux_arm64.spdx.json",
+      "kind": "sbom-spdx",
+      "os": "linux",
+      "arch": "arm64",
+      "size": 90000,
+      "sha256": "a996d8e368c4608881c463daecc75e4d8fab70ac56f668065d156b2802d1fb97",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.2.0/pk-metal_0.2.0_linux_arm64.spdx.json"
+    },
+    {
+      "name": "pk-metal_0.2.0_linux_arm64.tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "arch": "arm64",
+      "size": 12900000,
+      "sha256": "42c9741af0362b28ec2e599a8918b2ac02053e7e0c900c5aeec807b16a2ce8f8",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.2.0/pk-metal_0.2.0_linux_arm64.tar.gz"
+    },
+    {
+      "name": "pk-metal_0.2.0_provenance.sigstore.json",
+      "kind": "provenance",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.2.0/pk-metal_0.2.0_provenance.sigstore.json"
+    },
+    {
+      "name": "pk-metal_0.2.0_release.json",
+      "kind": "index",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.2.0/pk-metal_0.2.0_release.json"
+    },
+    {
+      "name": "pk-metal_0.2.0_sbom.sigstore.json",
+      "kind": "sbom-attestations",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.2.0/pk-metal_0.2.0_sbom.sigstore.json"
+    },
+    {
+      "name": "pk-metal_0.2.0_source.tar.gz",
+      "kind": "source",
+      "size": 11000000,
+      "sha256": "b56c116ba55b4e13e3db292e6ad239395a22e3e191d3594e70623e83fc00654e",
+      "url": "https://github.com/platform-kit-org/metal/releases/download/v0.2.0/pk-metal_0.2.0_source.tar.gz"
+    }
+  ],
+  "evidence": {
+    "checksums": "pk-metal_0.2.0_checksums.txt",
+    "signature": "pk-metal_0.2.0_checksums.txt.asc",
+    "provenance": "pk-metal_0.2.0_provenance.sigstore.json",
+    "sboms": [
+      "pk-metal_0.2.0_linux_amd64.cdx.json",
+      "pk-metal_0.2.0_linux_amd64.spdx.json",
+      "pk-metal_0.2.0_linux_arm64.cdx.json",
+      "pk-metal_0.2.0_linux_arm64.spdx.json"
+    ],
+    "sbom_attestations": "pk-metal_0.2.0_sbom.sigstore.json",
+    "openvex": "pk-metal_0.2.0.openvex.json"
+  },
+  "image": {
+    "name": "ghcr.io/platform-kit-org/pk-metal",
+    "digest": "sha256:9fbe06d0103176b8a075ad1f2be9c8b041485afdbe442ba33d16a01769892b04",
+    "tag": "v0.2.0",
+    "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+    ]
+  },
+  "package": {
+    "requires": [],
+    "recommends": []
+  }
+}

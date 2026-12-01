@@ -16,8 +16,12 @@ description = "Unit tests, with the golden files of the pages (go test ./interna
 run = "go test ./..."
 
 [tasks.pages]
-description = "Write the site into _site/: the pages and the files of public/"
-run = "go run ./cmd/pk-site pages --out _site --static public"
+description = "Write the site into _site/: the pages and the files of public/, with the releases of the data folder data/ when it is there"
+run = "go run ./cmd/pk-site pages --out _site --static public $([ -d data ] && echo --data data)"
+
+[tasks.fetch]
+description = "Read the releases of the components from GitHub into data/ (GH_TOKEN, or no token for the public API)"
+run = "go run ./cmd/pk-site fetch --out data"
 
 [tasks.lint]
 description = "The common files and the structure, golangci-lint, shellcheck, the workflow lint and the known vulnerabilities: the steps of the CI lint job"

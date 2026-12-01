@@ -8,6 +8,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+
+	"github.com/platform-kit-org/site/internal/releases"
 )
 
 //go:embed templates/*.html
@@ -22,6 +24,8 @@ type Config struct {
 	Static string
 	// Catalog is the list of the components.
 	Catalog *Catalog
+	// Releases is the set of the releases. Nil means no release.
+	Releases *releases.Set
 }
 
 // Page is one page of the site, as the templates see it.
@@ -40,7 +44,10 @@ type Page struct {
 	Catalog *Catalog
 	// Data is the data of the template of the page.
 	Data any
-	tmpl string
+	// Script is true when the page loads releases.js: the tabs and the
+	// choice of a version.
+	Script bool
+	tmpl   string
 }
 
 // Home is the address of the start page from this page.
@@ -52,7 +59,13 @@ func (p Page) Home() string {
 }
 
 func templates() (*template.Template, error) {
-	return template.New("").Funcs(template.FuncMap{}).ParseFS(templateFiles, "templates/*.html")
+	return template.New("").Funcs(template.FuncMap{
+		"longDate":        longDate,
+		"shortDate":       shortDate,
+		"dayMonth":        dayMonth,
+		"size":            size,
+		"siteReleasePage": siteReleasePage,
+	}).ParseFS(templateFiles, "templates/*.html")
 }
 
 // Build writes the site into cfg.Out.
@@ -69,18 +82,28 @@ func Build(cfg Config) error {
 	if err != nil {
 		return err
 	}
-	for _, p := range pages(cfg) {
+	set := cfg.Releases
+	if set == nil {
+		set = releases.Empty()
+	}
+	b := &builder{catalog: cfg.Catalog, set: set}
+	all := pages(b)
+	more, err := b.releasePages()
+	if err != nil {
+		return err
+	}
+	for _, p := range append(all, more...) {
 		p.Catalog = cfg.Catalog
 		if err := write(t, cfg.Out, p); err != nil {
 			return err
 		}
 	}
-	return nil
+	return b.feeds(cfg.Out)
 }
 
-func pages(cfg Config) []Page {
+func pages(b *builder) []Page {
 	return []Page{
-		{Path: "index.html", Root: "", Title: "platform-kit", Description: "Open-source building blocks for bare-metal Kubernetes platforms.", tmpl: "index"},
+		{Path: "index.html", Root: "", Title: "platform-kit", Description: "Open-source building blocks for bare-metal Kubernetes platforms.", Data: b.newestVersions(), tmpl: "index"},
 		{Path: "legal-notice/index.html", Root: "../", Title: "Legal notice · platform-kit", Description: "Legal notice (Impressum) for platform-kit.org and metal.platform-kit.org.", Current: "legal-notice/", tmpl: "legal-notice"},
 		{Path: "privacy/index.html", Root: "../", Title: "Privacy policy · platform-kit", Description: "Privacy policy for platform-kit.org and metal.platform-kit.org.", Current: "privacy/", tmpl: "privacy"},
 		{Path: "404.html", Root: "/", Title: "Page not found · platform-kit", Description: "This page does not exist.", tmpl: "404"},
