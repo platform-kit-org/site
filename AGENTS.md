@@ -1,7 +1,9 @@
 # Notes for coding agents
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first. This repository holds the
-apex site, platform-kit.org. GitHub Pages serves the files of `public/`.
+apex site, platform-kit.org. The program `pk-site` (`cmd/pk-site`) writes the
+pages from the templates in `internal/site/templates` and copies the static
+files of `public/`. GitHub Pages serves the result.
 
 ## Commands
 
@@ -9,7 +11,10 @@ Run tasks from the repository root. `mise tasks` lists them.
 
 | Task | When |
 | --- | --- |
-| `mise run lint` | Before each commit: the common files, shellcheck and the workflow lint. |
+| `mise run test` | Each change to Go code or to a template. |
+| `go test ./internal/site -update` | After a change to a template or to the components. It writes the golden files again. Read the diff. |
+| `mise run pages` | To see the site: it writes `_site/`. |
+| `mise run lint` | Before each commit: the common files, golangci-lint, shellcheck, the workflow lint, govulncheck. |
 
 ## Rules of this repository
 
@@ -18,6 +23,7 @@ catches it.
 
 | Rule | What went wrong without it | The check |
 | --- | --- | --- |
+| A change of a page comes with new golden files. Read their diff. | The site shows a page that nobody read. | `TestGolden*` (`go test ./internal/site`). |
 
 <!-- kit:begin agents -->
 ## The common files

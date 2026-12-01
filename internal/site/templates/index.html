@@ -1,0 +1,17 @@
+{{define "index"}}
+    <p class="pk-kicker">Bare metal · Kubernetes · Talos Linux</p>
+    <h1>platform-kit</h1>
+    <p class="pk-tagline">Open-source building blocks for bare-metal Kubernetes platforms.</p>
+    <h2 class="pk-section">Components</h2>
+    <ul class="pk-cards">
+{{- range .Catalog.Components}}
+      <li>
+        <a class="pk-card" href="{{.Site}}">
+          <p class="pk-card-name">{{.Name}}{{if .Planned}} <span class="pk-chip">planned</span>{{end}}</p>
+          <p class="pk-card-text">{{.Text}}</p>
+          <p class="pk-card-host">{{.Host}}</p>
+        </a>
+      </li>
+{{- end}}
+    </ul>
+{{- end}}

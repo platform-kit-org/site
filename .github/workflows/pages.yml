@@ -1,5 +1,6 @@
-# Deploy the site to GitHub Pages from the main branch. Actions are pinned to
-# a commit; the tag is in the comment next to it.
+# Write the site with pk-site and deploy it to GitHub Pages from the main
+# branch. Actions are pinned to a commit; the tag is in the comment next to
+# it.
 name: pages
 
 on:
@@ -24,9 +25,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # No cache: the job that deploys builds from the module only.
+      - uses: platform-kit-org/kit/.github/actions/setup@d6b04e382fa9b1378705d1a2c5dc779b01982c25
+      - name: Write the site
+        run: mise run pages
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: public
+          path: _site
 
   deploy:
     name: deploy

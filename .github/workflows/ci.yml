@@ -16,23 +16,52 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  lint:
-    name: lint
+  test:
+    name: build and test
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      - uses: platform-kit-org/kit/.github/actions/setup@d6b04e382fa9b1378705d1a2c5dc779b01982c25
+        with:
+          cache: go
+      - name: Build
+        run: mise run build
+      # The golden files of the pages are part of the tests.
+      - name: Unit tests
+        run: mise run test
+      - name: Write the site
+        run: mise run pages
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: platform-kit-org/kit/.github/actions/setup@d6b04e382fa9b1378705d1a2c5dc779b01982c25
+        with:
+          cache: go-lint
       # Separate steps, so that one failing check does not hide the others.
       - name: Common files and repository structure (kit)
         run: mise run kit:check
       - name: Shell scripts
         if: always()
         run: mise run lint:shell
+      - name: golangci-lint
+        if: always()
+        run: mise run lint:go
       - name: Workflows (actionlint and zizmor)
         if: always()
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }} # mise checks the attestations of the tools
         run: mise run lint:actions
+      # A vulnerability published after a merge fails the next run, also
+      # of a pull request that did not cause it: update the module then.
+      - name: Known vulnerabilities
+        if: always()
+        run: mise run lint:vuln

@@ -1,0 +1,88 @@
+// Command pk-site writes and checks platform-kit.org.
+//
+//	pk-site pages --out _site [--static public]
+//
+// The workflow packages of this repository runs it, and so do the tasks of
+// mise.toml.
+package main
+
+import (
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"sort"
+)
+
+// command is one command of pk-site.
+type command struct {
+	summary string
+	run     func(args []string, stdout io.Writer) error
+}
+
+var commands = map[string]command{
+	"pages": {"write the pages of the site", runPages},
+}
+
+func main() {
+	if err := run(os.Args[1:], os.Stdout); err != nil {
+		fmt.Fprintln(os.Stderr, "pk-site:", err)
+		os.Exit(1)
+	}
+}
+
+// errUsage is the error of a wrong command line. The text is the usage.
+type errUsage string
+
+func (e errUsage) Error() string { return string(e) }
+
+func run(args []string, stdout io.Writer) error {
+	if len(args) == 0 {
+		return errUsage(usage())
+	}
+	c, ok := commands[args[0]]
+	if !ok {
+		return errUsage(fmt.Sprintf("no command %q\n%s", args[0], usage()))
+	}
+	err := c.run(args[1:], stdout)
+	if errors.Is(err, flag.ErrHelp) {
+		return nil
+	}
+	return err
+}
+
+func usage() string {
+	names := make([]string, 0, len(commands))
+	for name := range commands {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	s := "usage: pk-site <command> [flags]\n\ncommands:\n"
+	for _, name := range names {
+		s += fmt.Sprintf("  %-10s %s\n", name, commands[name].summary)
+	}
+	return s
+}
+
+// flags makes the flag set of a command. Errors return; they do not exit.
+func flags(name string) *flag.FlagSet {
+	fs := flag.NewFlagSet("pk-site "+name, flag.ContinueOnError)
+	fs.SetOutput(os.Stderr)
+	return fs
+}
+
+// need returns an error when a flag that a command needs is empty.
+func need(values map[string]string) error {
+	names := make([]string, 0, len(values))
+	for name := range values {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		if values[name] == "" {
+			return fmt.Errorf("the flag --%s is necessary", name)
+		}
+	}
+	return nil
+}

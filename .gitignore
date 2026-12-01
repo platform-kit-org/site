@@ -13,3 +13,5 @@ docs/dist/
 /dist/
 docs/.astro/
 docs/.shots/
+# The site that pk-site writes (mise run pages).
+/_site/

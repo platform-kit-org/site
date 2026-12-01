@@ -1,0 +1,29 @@
+# The components of platform-kit. The start page, the navigation and the
+# release pages read this file. Each text is in one place: here.
+#
+#   name        the name of the component and of its program
+#   repository  the GitHub repository, owner/name
+#   site        the documentation site, or the repository when it has none
+#   text        what the component is: the card and the component page
+#   planned     true while the component has no code
+#   packages    true when the site builds a deb and an rpm of each release
+components:
+  - name: pk-metal
+    repository: platform-kit-org/metal
+    site: https://metal.platform-kit.org/
+    text: A Kubernetes operator that installs Talos Linux on bare-metal servers through their BMCs. A person approves each change before the operator does it.
+    packages: true
+  - name: pk-lab
+    repository: platform-kit-org/lab
+    site: https://lab.platform-kit.org/
+    text: "A virtual site on one workstation: simulated BMCs and QEMU machines. Use it to try the stack and to test a change with no hardware."
+    packages: true
+  - name: kit
+    repository: platform-kit-org/kit
+    site: https://kit.platform-kit.org/
+    text: "The parts that all components share: Go packages, the documentation system and the rules for coding agents."
+  - name: pk-net
+    repository: platform-kit-org/net
+    site: https://github.com/platform-kit-org/net
+    text: "The network layer: an operator for the switches of a site."
+    planned: true

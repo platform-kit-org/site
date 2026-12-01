@@ -7,6 +7,18 @@
 # (mise run kit:sync). This file has only what the site adds. A tool or a task
 # of the same name here replaces the common one.
 
+[tasks.build]
+description = "Build pk-site, the program that writes the site, into bin/"
+run = 'CGO_ENABLED=0 go build -trimpath -o bin/ ./cmd/pk-site'
+
+[tasks.test]
+description = "Unit tests, with the golden files of the pages (go test ./internal/site -update writes them again)"
+run = "go test ./..."
+
+[tasks.pages]
+description = "Write the site into _site/: the pages and the files of public/"
+run = "go run ./cmd/pk-site pages --out _site --static public"
+
 [tasks.lint]
-description = "The common files and the structure, shellcheck and the workflow lint: the steps of the CI lint job"
-depends = ["kit:check", "lint:shell", "lint:actions"]
+description = "The common files and the structure, golangci-lint, shellcheck, the workflow lint and the known vulnerabilities: the steps of the CI lint job"
+depends = ["kit:check", "lint:go", "lint:shell", "lint:actions", "lint:vuln"]
