@@ -1,0 +1,38 @@
+# The checks of each pull request. The jobs run the same `mise run` tasks a
+# person runs locally. Actions are pinned to a commit; the tag is in the
+# comment next to it.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      # Separate steps, so that one failing check does not hide the others.
+      - name: Common files and repository structure (kit)
+        run: mise run kit:check
+      - name: Shell scripts
+        if: always()
+        run: mise run lint:shell
+      - name: Workflows (actionlint and zizmor)
+        if: always()
+        env:
+          MISE_GITHUB_TOKEN: ${{ github.token }} # mise checks the attestations of the tools
+        run: mise run lint:actions

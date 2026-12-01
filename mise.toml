@@ -1,0 +1,12 @@
+# Tasks of the apex site. `mise install` puts every CLI on $PATH at a known
+# version; `mise run <task>` (or `mise tasks` for the list) runs a task.
+# https://mise.jdx.dev
+#
+# The tools and the tasks that each repository of platform-kit has are in
+# .config/mise/conf.d/. They come from platform-kit-org/kit
+# (mise run kit:sync). This file has only what the site adds. A tool or a task
+# of the same name here replaces the common one.
+
+[tasks.lint]
+description = "The common files and the structure, shellcheck and the workflow lint: the steps of the CI lint job"
+depends = ["kit:check", "lint:shell", "lint:actions"]

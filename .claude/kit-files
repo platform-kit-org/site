@@ -1,0 +1,13 @@
+# The files of this repository that come from platform-kit-org/kit.
+# mise run kit:sync writes this list. Do not change these files here.
+.claude/hooks/format-go.sh
+.claude/hooks/generated-files.sh
+.claude/settings.json
+.claude/skills/release/SKILL.md
+.config/mise/conf.d/kit.toml
+.config/mise/kit.sh
+.github/pull_request_template.md
+.github/zizmor.yml
+CLAUDE.md
+LICENSE
+.claude/kit-files

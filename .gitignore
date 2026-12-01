@@ -1,0 +1,15 @@
+# The agent state of one workstation. The shared agent files are committed.
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+!.claude/skills/
+!.claude/kit-files
+!.claude/generated-files
+!.claude/release-surfaces
+mise.local.toml
+bin/
+docs/node_modules/
+docs/dist/
+/dist/
+docs/.astro/
+docs/.shots/
