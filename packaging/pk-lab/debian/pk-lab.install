@@ -1,0 +1,4 @@
+_build/pk-lab usr/bin
+_build/completions/bash/pk-lab usr/share/bash-completion/completions
+_build/completions/zsh/_pk-lab usr/share/zsh/vendor-completions
+_build/completions/fish/pk-lab.fish usr/share/fish/vendor_completions.d

@@ -24,9 +24,10 @@ type command struct {
 }
 
 var commands = map[string]command{
-	"pages": {"write the pages of the site", runPages},
-	"fetch": {"read the releases of the components from GitHub into a data folder", runFetch},
-	"hint":  {"check the hint of the release workflow of kit", runHint},
+	"pages":   {"write the pages of the site", runPages},
+	"fetch":   {"read the releases of the components from GitHub into a data folder", runFetch},
+	"hint":    {"check the hint of the release workflow of kit", runHint},
+	"package": {"write the Debian or the RPM source of the package of a release", runPackage},
 }
 
 func main() {

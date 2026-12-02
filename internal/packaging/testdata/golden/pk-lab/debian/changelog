@@ -1,0 +1,28 @@
+pk-lab (0.1.2-1) testing; urgency=medium
+
+  * Release v0.1.2: The lab file needs a name for each network.
+    Notes: https://platform-kit.org/releases/pk-lab/v0.1.2/
+
+ -- platform-kit <packages@example.org>  Wed, 20 Jan 2027 09:00:00 +0000
+
+pk-lab (0.1.1-1) testing; urgency=medium
+
+  * Release v0.1.1: A fix for the start of a machine with two disks.
+    Notes: https://platform-kit.org/releases/pk-lab/v0.1.1/
+
+ -- platform-kit <packages@example.org>  Tue, 05 Jan 2027 09:00:00 +0000
+
+pk-lab (0.1.0-1) testing; urgency=medium
+
+  * Release v0.1.0: A rack on your workstation: a network, UEFI machines and
+    simulated BMCs, from one file.
+    Notes: https://platform-kit.org/releases/pk-lab/v0.1.0/
+
+ -- platform-kit <packages@example.org>  Thu, 17 Dec 2026 09:00:00 +0000
+
+pk-lab (0.1.0~rc.1-1) testing; urgency=medium
+
+  * Release v0.1.0-rc.1: A rehearsal of v0.1.0.
+    Notes: https://platform-kit.org/releases/pk-lab/v0.1.0-rc.1/
+
+ -- platform-kit <packages@example.org>  Tue, 15 Dec 2026 09:00:00 +0000

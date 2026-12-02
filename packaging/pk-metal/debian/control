@@ -1,0 +1,24 @@
+Source: pk-metal
+Section: admin
+Priority: optional
+Maintainer: @MAINTAINER@
+Rules-Requires-Root: no
+Build-Depends: debhelper-compat (= 13),
+               golang-go (>= 2:@GOMINOR@~) <!pkg.pk-metal.godev>,
+Standards-Version: 4.7.2
+Homepage: https://metal.platform-kit.org/
+Vcs-Browser: https://github.com/platform-kit-org/site/tree/main/packaging/pk-metal
+Vcs-Git: https://github.com/platform-kit-org/site.git -b main [packaging/pk-metal]
+
+Package: pk-metal
+Architecture: amd64 arm64
+Depends: ${misc:Depends}, ${pk:Depends}
+Recommends: ${pk:Recommends}
+Description: bare-metal machines through their BMCs, with a Kubernetes operator
+ pk-metal is the program of the pk-metal operator, which installs Talos Linux
+ on bare-metal servers through their BMCs (Redfish and virtual media). A
+ person approves each change before the operator does it.
+ .
+ The program reads the state of the machines, approves and holds changes,
+ starts a cluster from its first machine, and talks to a BMC directly. It
+ reads the client configuration of Kubernetes and needs no other package.

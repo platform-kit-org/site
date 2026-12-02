@@ -12,6 +12,14 @@ folder. `internal/releases` has the layout of that folder. The workflow
 `packages` runs both on each hint of the release workflow of kit, each day
 and on each push to main.
 
+The site builds the .deb and .rpm packages of each release of pk-lab and
+pk-metal. `pk-site package` writes the source of a package from
+`packaging/<name>/` (the folder `debian/` and the spec file), `release.json`
+and the source archive of the release. `packaging/build.sh` builds it with
+the tools of the distribution in `debian:latest` or `fedora:latest`.
+`packaging/relations.yaml` maps the relations of `packaging.yaml` of a
+component to the names of each distribution.
+
 ## Commands
 
 Run tasks from the repository root. `mise tasks` lists them.
@@ -22,6 +30,8 @@ Run tasks from the repository root. `mise tasks` lists them.
 | `go test ./internal/site -update` | After a change to a template or to the components. It writes the golden files again. Read the diff. |
 | `mise run fetch`, then `mise run pages` | To see the site with the releases of today: it writes `data/` and `_site/`. |
 | `mise run lint` | Before each commit: the common files, golangci-lint, shellcheck, the workflow lint, govulncheck. |
+| `go test ./internal/packaging -update` | After a change to `packaging/<name>/` or to `internal/packaging`. It writes the golden files of the package source again. Read the diff. |
+| `mise run package -- deb\|rpm <release.json> <source archive> <out>` | After a change to `packaging/`. It builds the packages in a container and runs lintian or rpmlint. Use the files of `mise run release:snapshot` of the component. |
 
 ## Rules of this repository
 
@@ -33,6 +43,7 @@ catches it.
 | A change of a page comes with new golden files. Read their diff. | The site shows a page that nobody read. | `TestGolden*` (`go test ./internal/site`). |
 | The release pages show the notes of a component word for word, and never its raw HTML. | A release could put a script into the site. | `TestMarkdownDropsRawHTML`. |
 | A fixture of `internal/site/testdata/data` matches the schema of kit. | The pages read a file that no release has. | `releases.Load` in `TestGoldenReleases`. |
+| A package passes lintian with the profiles of Debian and Ubuntu with no error and no warning, and rpmlint with no error. Each override (`debian/*.lintian-overrides`) and each filter (`packaging/rpmlintrc`) says why. | A package that the rules of the distribution refuse. | `packaging/deb.sh` and `packaging/rpm.sh`, in the CI job `packages (dry run)`. |
 
 <!-- kit:begin agents -->
 ## The common files

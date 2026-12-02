@@ -26,3 +26,8 @@ run = "go run ./cmd/pk-site fetch --out data"
 [tasks.lint]
 description = "The common files and the structure, golangci-lint, shellcheck, the workflow lint and the known vulnerabilities: the steps of the CI lint job"
 depends = ["kit:check", "lint:go", "lint:shell", "lint:actions", "lint:vuln"]
+
+[tasks.package]
+description = "Build the packages of one release in containers, with lintian or rpmlint: mise run package -- deb|rpm <release.json> <source archive> <out> [full|binary]"
+depends = ["build"]
+run = "packaging/build.sh"

@@ -1,0 +1,177 @@
+{
+  "format": 1,
+  "component": "pk-lab",
+  "repository": "platform-kit-org/lab",
+  "version": "v0.1.0-rc.1",
+  "number": "0.1.0-rc.1",
+  "prerelease": true,
+  "first": true,
+  "previous": "",
+  "date": "2026-12-15T09:00:00Z",
+  "commit": "06b3ff70f0a803324c19907427b86a3c777b3ebd",
+  "summary": "A rehearsal of v0.1.0.",
+  "notes": {
+    "path": "docs/src/content/docs/project/releases/v0.1.0-rc.1.md",
+    "url": "https://lab.platform-kit.org/project/releases/v0.1.0-rc.1/",
+    "markdown": "A rehearsal of v0.1.0. It has the files of a release.\n\nAll changes: [v0.1.0-rc.1](https://github.com/platform-kit-org/lab/commits/v0.1.0-rc.1)\n",
+    "sections": [],
+    "security": false,
+    "steps": [],
+    "words": 14
+  },
+  "history": "https://github.com/platform-kit-org/lab/commits/v0.1.0-rc.1",
+  "build": {
+    "go": "go1.27.3",
+    "kit": "3f2a9c1b8e4d5f60718293a4b5c6d7e8f9012345",
+    "workflow": "platform-kit-org/kit/.github/workflows/release.yml",
+    "run": "https://github.com/platform-kit-org/lab/actions/runs/1/attempts/1",
+    "snapshot": false
+  },
+  "dependencies": [
+    {
+      "module": "github.com/platform-kit-org/kit",
+      "version": "v0.1.0",
+      "commit": ""
+    }
+  ],
+  "assets": [
+    {
+      "name": "pk-lab_0.1.0-rc.1.openvex.json",
+      "kind": "openvex",
+      "size": 3000,
+      "sha256": "3ecfc25802719721647acdc1c69d611bea06125e880d7fca00161c8568b7b47b",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.0-rc.1/pk-lab_0.1.0-rc.1.openvex.json"
+    },
+    {
+      "name": "pk-lab_0.1.0-rc.1_checksums.txt",
+      "kind": "checksums",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.0-rc.1/pk-lab_0.1.0-rc.1_checksums.txt"
+    },
+    {
+      "name": "pk-lab_0.1.0-rc.1_checksums.txt.asc",
+      "kind": "signature",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.0-rc.1/pk-lab_0.1.0-rc.1_checksums.txt.asc"
+    },
+    {
+      "name": "pk-lab_0.1.0-rc.1_linux_amd64.cdx.json",
+      "kind": "sbom-cyclonedx",
+      "os": "linux",
+      "arch": "amd64",
+      "size": 88000,
+      "sha256": "4750b2908a168e2f15f8052ce107688df19df7a19fa015c5da0b29a2c32ed0ae",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.0-rc.1/pk-lab_0.1.0-rc.1_linux_amd64.cdx.json"
+    },
+    {
+      "name": "pk-lab_0.1.0-rc.1_linux_amd64.spdx.json",
+      "kind": "sbom-spdx",
+      "os": "linux",
+      "arch": "amd64",
+      "size": 90000,
+      "sha256": "a7827333a0823118bce026fd37ebd94ba8de075356937d935c1243f7e31aa885",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.0-rc.1/pk-lab_0.1.0-rc.1_linux_amd64.spdx.json"
+    },
+    {
+      "name": "pk-lab_0.1.0-rc.1_linux_amd64.tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "arch": "amd64",
+      "size": 4400000,
+      "sha256": "ac917fa298dec8bccb29d4e88406f6148e9f4e7d77a220a1e0a7796922ec9eea",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.0-rc.1/pk-lab_0.1.0-rc.1_linux_amd64.tar.gz"
+    },
+    {
+      "name": "pk-lab_0.1.0-rc.1_linux_arm64.cdx.json",
+      "kind": "sbom-cyclonedx",
+      "os": "linux",
+      "arch": "arm64",
+      "size": 88000,
+      "sha256": "723fedbff79a6cca4bd71d7b082739a80482193e79014ed9a15f93abaded8388",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.0-rc.1/pk-lab_0.1.0-rc.1_linux_arm64.cdx.json"
+    },
+    {
+      "name": "pk-lab_0.1.0-rc.1_linux_arm64.spdx.json",
+      "kind": "sbom-spdx",
+      "os": "linux",
+      "arch": "arm64",
+      "size": 90000,
+      "sha256": "dd55f557571008d4690bc4e2335626008e4629cd611df9e0481ffcfef04adb52",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.0-rc.1/pk-lab_0.1.0-rc.1_linux_arm64.spdx.json"
+    },
+    {
+      "name": "pk-lab_0.1.0-rc.1_linux_arm64.tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "arch": "arm64",
+      "size": 4000000,
+      "sha256": "6adf60cd3aa3aa0f1be9fe8e3c7464163a91e1ffb1eafe4fa5f382ec63aa6c83",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.0-rc.1/pk-lab_0.1.0-rc.1_linux_arm64.tar.gz"
+    },
+    {
+      "name": "pk-lab_0.1.0-rc.1_provenance.sigstore.json",
+      "kind": "provenance",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.0-rc.1/pk-lab_0.1.0-rc.1_provenance.sigstore.json"
+    },
+    {
+      "name": "pk-lab_0.1.0-rc.1_release.json",
+      "kind": "index",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.0-rc.1/pk-lab_0.1.0-rc.1_release.json"
+    },
+    {
+      "name": "pk-lab_0.1.0-rc.1_sbom.sigstore.json",
+      "kind": "sbom-attestations",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.0-rc.1/pk-lab_0.1.0-rc.1_sbom.sigstore.json"
+    },
+    {
+      "name": "pk-lab_0.1.0-rc.1_source.tar.gz",
+      "kind": "source",
+      "size": 860000,
+      "sha256": "8e52fc9ae14a4dc552d3eb5c903905ce6c348b208329cb38ee34118c82bc12f0",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.0-rc.1/pk-lab_0.1.0-rc.1_source.tar.gz"
+    }
+  ],
+  "evidence": {
+    "checksums": "pk-lab_0.1.0-rc.1_checksums.txt",
+    "signature": "pk-lab_0.1.0-rc.1_checksums.txt.asc",
+    "provenance": "pk-lab_0.1.0-rc.1_provenance.sigstore.json",
+    "sboms": [
+      "pk-lab_0.1.0-rc.1_linux_amd64.cdx.json",
+      "pk-lab_0.1.0-rc.1_linux_amd64.spdx.json",
+      "pk-lab_0.1.0-rc.1_linux_arm64.cdx.json",
+      "pk-lab_0.1.0-rc.1_linux_arm64.spdx.json"
+    ],
+    "sbom_attestations": "pk-lab_0.1.0-rc.1_sbom.sigstore.json",
+    "openvex": "pk-lab_0.1.0-rc.1.openvex.json"
+  },
+  "image": null,
+  "package": {
+    "requires": [],
+    "recommends": [
+      {
+        "name": "qemu-system",
+        "version": ">= 6.2"
+      },
+      {
+        "name": "qemu-img"
+      },
+      {
+        "name": "uefi-firmware"
+      },
+      {
+        "name": "iproute"
+      },
+      {
+        "name": "iptables"
+      },
+      {
+        "name": "sudo"
+      },
+      {
+        "name": "curl",
+        "version": ">= 7.86"
+      },
+      {
+        "name": "yq"
+      }
+    ]
+  }
+}
