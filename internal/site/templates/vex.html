@@ -1,0 +1,24 @@
+{{define "vex"}}
+    <p class="pk-kicker">VEX</p>
+    <h1>Known vulnerabilities</h1>
+    <p class="pk-tagline">Each day, the site checks the program of the newest releases of each component with govulncheck and the Go vulnerability database of that day.</p>
+    <p>A file for each component holds the result in the OpenVEX format. When a state changes, the site adds a statement and keeps the old ones, so the file is the history of each state. The package subkey signs each version of the file (.asc), and a Sigstore attestation ties it to the digest of each archive. A scanner reads the file with <code>trivy --vex</code> or <code>grype --vex</code>.</p>
+{{- with .Data}}
+{{- range .}}
+    <h2>{{.Name}}</h2>
+    <p><a href="{{.Name}}.openvex.json">{{.Name}}.openvex.json</a> <a href="{{.Name}}.openvex.json.asc">Signature</a>{{if .Updated}} · version {{.Version}}, last change {{.Updated}}{{end}}</p>
+{{- if .Releases}}
+    <table class="pk-table">
+      <thead><tr><th scope="col">Release</th><th scope="col">Today</th></tr></thead>
+      <tbody>
+{{- range .Releases}}
+        <tr><td><a href="../releases/{{.Component}}/{{.Version}}/">{{.Version}}</a></td><td>{{.Text}}</td></tr>
+{{- end}}
+      </tbody>
+    </table>
+{{- end}}
+{{- else}}
+    <p class="pk-note">No file yet. The first daily check writes them.</p>
+{{- end}}
+{{- end}}
+{{- end}}

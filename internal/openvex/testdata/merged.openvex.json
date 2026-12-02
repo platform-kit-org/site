@@ -1,0 +1,111 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://platform-kit.org/vex/pk-metal.openvex.json",
+  "author": "https://platform-kit.org",
+  "timestamp": "2027-01-04T05:10:00Z",
+  "version": 3,
+  "tooling": "https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck -mode binary",
+  "statements": [
+    {
+      "@id": "https://platform-kit.org/vex/pk-metal.openvex.json#govulncheck-1",
+      "vulnerability": {
+        "@id": "https://pkg.go.dev/vuln/GO-2027-0001",
+        "name": "GO-2027-0001",
+        "description": "A test vulnerability."
+      },
+      "timestamp": "2027-01-01T05:10:00Z",
+      "products": [
+        {
+          "@id": "pkg:golang/github.com/platform-kit-org/metal@v0.1.0",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net@v0.40.0"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Govulncheck determined that the vulnerable code isn't called"
+    },
+    {
+      "@id": "https://platform-kit.org/vex/pk-metal.openvex.json#govulncheck-2",
+      "vulnerability": {
+        "@id": "https://pkg.go.dev/vuln/GO-2027-0001",
+        "name": "GO-2027-0001",
+        "description": "A test vulnerability."
+      },
+      "timestamp": "2027-01-01T05:10:00Z",
+      "products": [
+        {
+          "@id": "pkg:golang/github.com/platform-kit-org/metal@v0.2.0",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net@v0.40.0"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Govulncheck determined that the vulnerable code isn't called"
+    },
+    {
+      "@id": "https://platform-kit.org/vex/pk-metal.openvex.json#govulncheck-3",
+      "vulnerability": {
+        "@id": "https://pkg.go.dev/vuln/GO-2027-0002",
+        "name": "GO-2027-0002",
+        "description": "A test vulnerability."
+      },
+      "timestamp": "2027-01-03T05:10:00Z",
+      "products": [
+        {
+          "@id": "pkg:golang/github.com/platform-kit-org/metal@v0.1.0",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net@v0.40.0"
+            }
+          ]
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "@id": "https://platform-kit.org/vex/pk-metal.openvex.json#govulncheck-4",
+      "vulnerability": {
+        "@id": "https://pkg.go.dev/vuln/GO-2027-0002",
+        "name": "GO-2027-0002",
+        "description": "A test vulnerability."
+      },
+      "timestamp": "2027-01-03T05:10:00Z",
+      "products": [
+        {
+          "@id": "pkg:golang/github.com/platform-kit-org/metal@v0.2.0",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/golang.org/x/net@v0.40.0"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Govulncheck determined that the vulnerable code isn't called"
+    },
+    {
+      "@id": "https://github.com/platform-kit-org/metal/blob/main/vex/statements.openvex.json#1",
+      "vulnerability": {
+        "name": "GO-2027-0002"
+      },
+      "timestamp": "2027-01-04T05:10:00Z",
+      "products": [
+        {
+          "@id": "pkg:golang/github.com/platform-kit-org/metal@v0.1.0"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "No user controls this input."
+    }
+  ]
+}

@@ -9,7 +9,9 @@ repository.
 The site builds the .deb and .rpm packages of each release of pk-lab and
 pk-metal after the rules of Debian and Fedora (`packaging/`). It signs them
 with the package subkey of the project key. Install steps:
-[platform-kit.org/packages](https://platform-kit.org/packages/).
+[platform-kit.org/packages](https://platform-kit.org/packages/). Each day,
+the site checks the published programs for known vulnerabilities and keeps
+the result as OpenVEX files: [platform-kit.org/vex](https://platform-kit.org/vex/).
 
 ## Status
 

@@ -34,6 +34,7 @@ var commands = map[string]command{
 	"history": {"download the release.json of the older releases of a component, for the changelogs", runHistory},
 	"plan":    {"list the releases that need packages, as a matrix of GitHub Actions", runPlan},
 	"pool":    {"list the packages of the APT and the DNF repository", runPool},
+	"vex":     {"list the programs for the daily VEX check, or merge its results (targets, merge)", runVEX},
 	"record":  {"write the record of the packages of a release and the text of its release of the site", runRecord},
 }
 

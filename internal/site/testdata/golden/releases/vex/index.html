@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Known vulnerabilities · platform-kit</title>
+  <meta name="description" content="The daily VEX files of the components of platform-kit: the state of each known vulnerability for each release.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <header class="pk-header">
+    <a class="pk-brand" href="../">platform-kit</a>
+    <nav class="pk-nav" aria-label="Components">
+      <a href="https://metal.platform-kit.org/">pk-metal</a>
+      <a href="https://lab.platform-kit.org/">pk-lab</a>
+      <a href="https://kit.platform-kit.org/">kit</a>
+      <a href="https://github.com/platform-kit-org/net">pk-net</a>
+      <a href="../releases/">releases</a>
+      <a href="../packages/">packages</a>
+      <a class="pk-nav-org" href="https://github.com/platform-kit-org">GitHub</a>
+    </nav>
+  </header>
+  <main class="pk-main">
+    <p class="pk-kicker">VEX</p>
+    <h1>Known vulnerabilities</h1>
+    <p class="pk-tagline">Each day, the site checks the program of the newest releases of each component with govulncheck and the Go vulnerability database of that day.</p>
+    <p>A file for each component holds the result in the OpenVEX format. When a state changes, the site adds a statement and keeps the old ones, so the file is the history of each state. The package subkey signs each version of the file (.asc), and a Sigstore attestation ties it to the digest of each archive. A scanner reads the file with <code>trivy --vex</code> or <code>grype --vex</code>.</p>
+    <h2>pk-metal</h2>
+    <p><a href="pk-metal.openvex.json">pk-metal.openvex.json</a> <a href="pk-metal.openvex.json.asc">Signature</a> · version 3, last change 3 February 2027</p>
+    <table class="pk-table">
+      <thead><tr><th scope="col">Release</th><th scope="col">Today</th></tr></thead>
+      <tbody>
+        <tr><td><a href="../releases/pk-metal/v0.2.0/">v0.2.0</a></td><td>No known vulnerability affects this release. 1 is in a dependency, but the code does not call it.</td></tr>
+        <tr><td><a href="../releases/pk-metal/v0.1.0/">v0.1.0</a></td><td>Affected by GO-2027-0101 since 3 Feb 2027.</td></tr>
+      </tbody>
+    </table>
+  </main>
+  <footer class="pk-footer">
+    <nav class="pk-legal" aria-label="Legal">
+      <a href="../legal-notice/">Legal notice</a>
+      <a href="../privacy/">Privacy policy</a>
+    </nav>
+  </footer>
+</body>
+</html>

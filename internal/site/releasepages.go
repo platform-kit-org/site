@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/platform-kit-org/site/internal/openvex"
 	"github.com/platform-kit-org/site/internal/releases"
 )
 
@@ -415,4 +416,55 @@ func groups(fpr string) string {
 		parts = append(parts, fpr[i:end])
 	}
 	return strings.Join(parts, " ")
+}
+
+// vexComponent is one component on the page /vex/.
+type vexComponent struct {
+	Name    string
+	Version int
+	Updated string
+	// Releases are the newest releases with their state of today.
+	Releases []vexRelease
+}
+
+type vexRelease struct {
+	Component, Version, Text string
+}
+
+// vexPage is the page /vex/: the daily VEX file of each component and the
+// state of today of its newest releases.
+func (b *builder) vexPage() Page {
+	var out []vexComponent
+	for _, comp := range b.catalog.Components {
+		d := b.set.Daily[comp.Name]
+		if d == nil {
+			continue
+		}
+		vc := vexComponent{Name: comp.Name, Version: d.Version}
+		if d.Timestamp != nil {
+			vc.Updated = longDate(*d.Timestamp)
+		}
+		n := 0
+		for _, r := range b.set.Of(comp.Name) {
+			if n == Published || !visible(comp, r) {
+				continue
+			}
+			n++
+			text := openvex.Summarize(d.States(r.Product())).Text()
+			if s := b.today(comp, r); s != nil && s.Affected > 0 {
+				var since []string
+				for _, st := range s.AffectedBy {
+					since = append(since, st.Vulnerability+" since "+shortDate(st.Since))
+				}
+				text = "Affected by " + strings.Join(since, ", ") + "."
+			}
+			vc.Releases = append(vc.Releases, vexRelease{Component: comp.Name, Version: r.Index.Version, Text: text})
+		}
+		out = append(out, vc)
+	}
+	return Page{
+		Path: "vex/index.html", Root: "../", Title: "Known vulnerabilities · platform-kit",
+		Description: "The daily VEX files of the components of platform-kit: the state of each known vulnerability for each release.",
+		Current:     "vex/", Data: out, tmpl: "vex",
+	}
 }

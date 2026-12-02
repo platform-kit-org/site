@@ -7,6 +7,7 @@
   "tooling": "https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck -mode binary",
   "statements": [
     {
+      "@id": "https://platform-kit.org/vex/pk-metal.openvex.json#govulncheck-1",
       "vulnerability": {
         "@id": "https://pkg.go.dev/vuln/GO-2026-4001",
         "name": "GO-2026-4001",
@@ -28,6 +29,7 @@
       "impact_statement": "Govulncheck determined that the vulnerable code isn't called"
     },
     {
+      "@id": "https://platform-kit.org/vex/pk-metal.openvex.json#govulncheck-2",
       "vulnerability": {
         "@id": "https://pkg.go.dev/vuln/GO-2027-0101",
         "name": "GO-2027-0101",
@@ -49,6 +51,7 @@
       "impact_statement": "Govulncheck determined that the vulnerable code isn't called"
     },
     {
+      "@id": "https://platform-kit.org/vex/pk-metal.openvex.json#govulncheck-3",
       "vulnerability": {
         "@id": "https://pkg.go.dev/vuln/GO-2027-0101",
         "name": "GO-2027-0101",
@@ -68,6 +71,7 @@
       "status": "affected"
     },
     {
+      "@id": "https://platform-kit.org/vex/pk-metal.openvex.json#govulncheck-4",
       "vulnerability": {
         "@id": "https://pkg.go.dev/vuln/GO-2026-4001",
         "name": "GO-2026-4001",

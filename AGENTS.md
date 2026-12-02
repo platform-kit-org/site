@@ -28,6 +28,11 @@ repository, with the record `<component>_<number>_packages.json`
 releases of each component from there and writes the APT and DNF
 repositories (`packaging/repo.sh`) below `/packages/`.
 
+Each day, the job `vex` checks the program of the newest releases with
+govulncheck (`packaging/vex.sh`). `pk-site vex merge` (`internal/openvex`)
+adds a statement to `vex/<name>.openvex.json` on the branch `vex` only when a
+state changes. The branch is append only: never rewrite it.
+
 ## Commands
 
 Run tasks from the repository root. `mise tasks` lists them.
@@ -40,6 +45,7 @@ Run tasks from the repository root. `mise tasks` lists them.
 | `mise run package:dryrun -- <dist> <name> <out>` | After a change to `packaging/`. A dry run with a throwaway key: build, sign, install tests in three images, the repositories, and install tests from them. `<dist>` is the folder `dist/` of `mise run release:snapshot` of the component. |
 | `mise run lint` | Before each commit: the common files, golangci-lint, shellcheck, the workflow lint, govulncheck. |
 | `go test ./internal/packaging -update` | After a change to `packaging/<name>/` or to `internal/packaging`. It writes the golden files of the package source again. Read the diff. |
+| `go test ./internal/openvex -update` | After a change to the merge of the VEX files. It writes the golden file again. |
 | `go test ./internal/record -update` | After a change to `internal/record/notes.md.tmpl`. It writes the golden text of the release of the site again. |
 | `mise run package -- deb\|rpm <release.json> <source archive> <out>` | After a change to `packaging/`. It builds the packages in a container and runs lintian or rpmlint. Use the files of `mise run release:snapshot` of the component. |
 
@@ -55,6 +61,7 @@ catches it.
 | A fixture of `internal/site/testdata/data` matches the schema of kit. | The pages read a file that no release has. | `releases.Load` in `TestGoldenReleases`. |
 | Only the jobs `sign`, `build` and `vex` have the package subkey (environment `github-pages`). No job with the key builds code of a component. A pull request runs no job of `packages`. | A build of a release could read the key. | Review of `.github/workflows/packages.yml`. |
 | A file of a pre-release has "." in place of "~" in its name (`record.StorageName`). | GitHub changes the name of a release file, and the record names a file that is not there. | `packaging/store.sh` compares each stored name. |
+| The VEX file of a component only grows: a change of a state adds a statement, and an old statement stays. A statement by a person needs an `@id`. | The history of a state is lost, and a scanner reads a state that nobody can check. | `TestMergeAddsAStatementOnlyForAChange`. |
 | A package passes lintian with the profiles of Debian and Ubuntu with no error and no warning, and rpmlint with no error. Each override (`debian/*.lintian-overrides`) and each filter (`packaging/rpmlintrc`) says why. | A package that the rules of the distribution refuse. | `packaging/deb.sh` and `packaging/rpm.sh`, in the CI job `packages (dry run)`. |
 
 <!-- kit:begin agents -->

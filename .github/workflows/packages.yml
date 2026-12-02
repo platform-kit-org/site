@@ -6,6 +6,9 @@
 # APT and DNF repositories are written and deployed to GitHub Pages from the
 # main branch.
 #
+# Each day, the job vex checks the programs of the newest releases with
+# govulncheck and keeps the result on the branch vex (see packaging/vex.sh).
+#
 # What starts a run:
 #   workflow_dispatch  the hint of the release workflow of kit, with the
 #                      inputs component, version and repository; or a person
@@ -59,6 +62,7 @@ jobs:
       releases: ${{ steps.plan.outputs.releases }}
       count: ${{ steps.plan.outputs.count }}
       retest: ${{ steps.plan.outputs.retest }}
+      vex: ${{ steps.plan.outputs.vex }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -77,9 +81,11 @@ jobs:
           COMPONENT: ${{ inputs.component }}
           VERSION: ${{ inputs.version }}
           SCHEDULE: ${{ github.event.schedule }}
+          EVENT: ${{ github.event_name }}
         run: |
           go run ./cmd/pk-site plan --component "$COMPONENT" --version "$VERSION" | tee -a "$GITHUB_OUTPUT"
           if [ "$SCHEDULE" = "41 5 * * 1" ]; then echo "retest=true" >> "$GITHUB_OUTPUT"; fi
+          if [ "$SCHEDULE" = "23 4 * * *" ] || [ "$EVENT" = workflow_dispatch ]; then echo "vex=true" >> "$GITHUB_OUTPUT"; fi
 
   verify:
     name: verify ${{ matrix.release.component }} ${{ matrix.release.version }}
@@ -333,9 +339,101 @@ jobs:
           packaging/test-files.sh files "$COMPONENT" "$IMAGE" result.json
           tail -n 1 result.json >> "$GITHUB_STEP_SUMMARY"
 
+  # Each day: govulncheck -mode binary on the program of the newest releases
+  # of each component, merged into vex/<name>.openvex.json on the branch
+  # vex. A ruleset keeps the branch append only. Fixed steps, no LLM.
+  vex:
+    name: vex ${{ matrix.component }}
+    needs: [plan, store]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.vex == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # the branch vex
+      issues: write # an issue for a new "affected"
+      id-token: write # sign the attestation
+      attestations: write
+    # The package subkey signs each version of the file.
+    environment: github-pages
+    strategy:
+      # One job at a time: each one adds a commit to the branch vex.
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        component: [pk-metal, pk-lab]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: platform-kit-org/kit/.github/actions/setup@d6b04e382fa9b1378705d1a2c5dc779b01982c25
+      - run: mise run build
+      - name: Check out the branch vex
+        run: |
+          if git fetch --no-tags --depth=1 origin vex; then
+            git worktree add .vex FETCH_HEAD
+            git -C .vex switch -c vex
+          else
+            git worktree add --orphan -b vex .vex
+          fi
+      - name: Check the programs with govulncheck and merge the results
+        id: vex
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPONENT: ${{ matrix.component }}
+          PK_RELEASE_FINGERPRINT: ${{ vars.PK_RELEASE_SIGNING_FINGERPRINT }}
+          PK_SIGNING_KEY: ${{ secrets.PK_PACKAGES_SIGNING_KEY }}
+          PK_SIGNING_PASSPHRASE: ${{ secrets.PK_PACKAGES_SIGNING_PASSPHRASE }}
+          PK_SIGNING_FINGERPRINT: ${{ vars.PK_PACKAGES_SIGNING_FINGERPRINT }}
+        run: |
+          bin/pk-site fetch --out data
+          bin/pk-site vex targets --data data > targets.txt
+          packaging/vex.sh "$COMPONENT" targets.txt .vex out
+          cat out/result.env >> "$GITHUB_OUTPUT"
+      - if: steps.vex.outputs.changed == 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: out/archives/*
+          predicate-type: https://openvex.dev/ns/v0.2.0
+          predicate-path: .vex/vex/${{ matrix.component }}.openvex.json
+      - name: Add a commit to the branch vex
+        if: steps.vex.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPONENT: ${{ matrix.component }}
+          VERSION: ${{ steps.vex.outputs.version }}
+        run: |
+          gh auth setup-git
+          cd .vex
+          git add "vex/$COMPONENT.openvex.json" "vex/$COMPONENT.openvex.json.asc"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "vex($COMPONENT): version $VERSION"
+          git push origin vex
+      - name: Open an issue for each new "affected"
+        if: steps.vex.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPONENT: ${{ matrix.component }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          jq -c '.[] | select(.status == "affected" and (.by_person | not))' out/changes.json | while read -r change; do
+            product=$(jq -r .product <<<"$change")
+            vuln=$(jq -r .vulnerability <<<"$change")
+            version=${product##*@}
+            modules=$(jq -r '.modules | join(", ")' <<<"$change")
+            body=$(printf '%s\n' \
+              "The daily check finds that $COMPONENT $version is affected by $vuln." "" \
+              "- Vulnerability: https://pkg.go.dev/vuln/$vuln (the fixed versions are there)" \
+              "- Module: $modules" \
+              "- Release: https://platform-kit.org/releases/$COMPONENT/$version/" \
+              "- VEX file: https://platform-kit.org/vex/$COMPONENT.openvex.json" \
+              "- Run: $RUN" "" \
+              "Start a patch release with the release skill. Its notes need a Security section.")
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues" -f title="$COMPONENT $version: affected by $vuln" -f body="$body" --jq .html_url
+          done
+
   build:
     name: build
-    needs: [plan, store]
+    needs: [plan, store, vex]
     # A release that fails stays out of the site; the next run tries again.
     if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
@@ -351,10 +449,15 @@ jobs:
       # No cache: the job that deploys builds from the module only.
       - uses: platform-kit-org/kit/.github/actions/setup@d6b04e382fa9b1378705d1a2c5dc779b01982c25
       - run: mise run build
-      - name: Read the releases from GitHub
+      - name: Read the releases from GitHub, and the VEX files from the branch vex
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bin/pk-site fetch --out data
+        run: |
+          bin/pk-site fetch --out data
+          if git fetch --no-tags --depth=1 origin vex; then
+            mkdir -p data/vex
+            git archive FETCH_HEAD vex | tar -x -C data
+          fi
       - name: Write the site
         run: |
           fpr=
@@ -364,6 +467,7 @@ jobs:
           fi
           bin/pk-site pages --out _site --static public --data data --fingerprint "$fpr"
           if [ -n "$fpr" ]; then cp packaging/keys/platform-kit.asc _site/packages/; fi
+          if [ -d data/vex ]; then cp data/vex/*.openvex.json data/vex/*.openvex.json.asc _site/vex/ 2>/dev/null || true; fi
       # The packages of the newest releases, from the releases of the site,
       # each one checked against the signed SHA256SUMS of its release.
       - name: Write and sign the APT and DNF repositories

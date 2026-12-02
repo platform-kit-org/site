@@ -90,7 +90,7 @@ func Build(cfg Config) error {
 		set = releases.Empty()
 	}
 	b := &builder{catalog: cfg.Catalog, set: set}
-	all := append(pages(b), b.packagesPage(cfg.Fingerprint))
+	all := append(pages(b), b.packagesPage(cfg.Fingerprint), b.vexPage())
 	more, err := b.releasePages()
 	if err != nil {
 		return err
