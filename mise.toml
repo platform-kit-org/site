@@ -29,6 +29,14 @@ description = "Write the whole site into _site/: the pages and the docs below /d
 depends = ["pages", "docs:build"]
 run = "rm -rf _site/docs && cp -r docs/dist _site/docs"
 
+[tasks.generate]
+description = "Write the job lists of the docs from the workflow files: packages.yml here and release.yml of kit at kit.ref (docs/src/data/generated)"
+run = "go run ./cmd/pk-site workflows"
+
+[tasks."generate:check"]
+description = "Fail when the job lists of the docs are old, or a page does not describe each job of its workflow"
+run = "go run ./cmd/pk-site workflows --check"
+
 [tasks.fetch]
 description = "Read the releases of the components from GitHub into data/ (GH_TOKEN, or no token for the public API)"
 run = "go run ./cmd/pk-site fetch --out data"

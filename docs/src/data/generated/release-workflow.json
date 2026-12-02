@@ -1,0 +1,201 @@
+{
+  "source": "platform-kit-org/kit/.github/workflows/release.yml@d6b04e382fa9b1378705d1a2c5dc779b01982c25",
+  "name": "release",
+  "permissions": [],
+  "events": [
+    {
+      "name": "workflow_call",
+      "detail": []
+    }
+  ],
+  "inputs": [
+    {
+      "name": "version",
+      "type": "string",
+      "default": "",
+      "description": "The version, for example v0.2.0. Empty means the newest notes file above the newest tag. A dry run without a notes file builds v0.0.0-snapshot."
+    },
+    {
+      "name": "publish",
+      "type": "boolean",
+      "default": "false",
+      "description": "Make the evidence and the draft release, wait for the approval in the environment release, then sign and publish. False is a dry run."
+    },
+    {
+      "name": "image",
+      "type": "string",
+      "default": "",
+      "description": "The name of the container image in ghcr.io/<owner>/, for example pk-metal. Empty means no image."
+    },
+    {
+      "name": "dockerfile",
+      "type": "string",
+      "default": "Dockerfile",
+      "description": "The Dockerfile of the image."
+    },
+    {
+      "name": "manifest-task",
+      "type": "string",
+      "default": "",
+      "description": "A mise task that writes more files of the release into dist/, for example the install manifest. It gets PK_RELEASE_IMAGE (the image by digest) and PK_RELEASE_PREFIX (<component>_<number>)."
+    }
+  ],
+  "jobs": [
+    {
+      "id": "plan",
+      "name": "plan",
+      "needs": [],
+      "after": [],
+      "level": 0,
+      "condition": "",
+      "environment": "",
+      "permissions": [
+        "contents: read",
+        "actions: read"
+      ],
+      "inherit": false,
+      "matrix": [],
+      "secrets": [],
+      "variables": []
+    },
+    {
+      "id": "build",
+      "name": "build",
+      "needs": [
+        "plan"
+      ],
+      "after": [
+        "plan"
+      ],
+      "level": 1,
+      "condition": "",
+      "environment": "",
+      "permissions": [
+        "contents: read"
+      ],
+      "inherit": false,
+      "matrix": [],
+      "secrets": [],
+      "variables": []
+    },
+    {
+      "id": "image",
+      "name": "image",
+      "needs": [
+        "plan"
+      ],
+      "after": [
+        "plan"
+      ],
+      "level": 1,
+      "condition": "inputs.image != ''",
+      "environment": "",
+      "permissions": [
+        "contents: read",
+        "packages: write",
+        "id-token: write",
+        "attestations: write"
+      ],
+      "inherit": false,
+      "matrix": [],
+      "secrets": [],
+      "variables": []
+    },
+    {
+      "id": "evidence",
+      "name": "evidence",
+      "needs": [
+        "plan",
+        "build",
+        "image"
+      ],
+      "after": [
+        "build",
+        "image"
+      ],
+      "level": 2,
+      "condition": "!cancelled() && inputs.publish && needs.build.result == 'success' && contains(fromJSON('[\"success\", \"skipped\"]'), needs.image.result)",
+      "environment": "",
+      "permissions": [
+        "contents: read",
+        "id-token: write",
+        "attestations: write"
+      ],
+      "inherit": false,
+      "matrix": [],
+      "secrets": [],
+      "variables": []
+    },
+    {
+      "id": "draft",
+      "name": "draft",
+      "needs": [
+        "plan",
+        "evidence"
+      ],
+      "after": [
+        "evidence"
+      ],
+      "level": 3,
+      "condition": "",
+      "environment": "",
+      "permissions": [
+        "contents: write"
+      ],
+      "inherit": false,
+      "matrix": [],
+      "secrets": [],
+      "variables": []
+    },
+    {
+      "id": "publish",
+      "name": "approve and publish",
+      "needs": [
+        "plan",
+        "image",
+        "draft"
+      ],
+      "after": [
+        "draft"
+      ],
+      "level": 4,
+      "condition": "!cancelled() && needs.draft.result == 'success'",
+      "environment": "release",
+      "permissions": [
+        "contents: write",
+        "packages: write"
+      ],
+      "inherit": false,
+      "matrix": [],
+      "secrets": [
+        "PK_RELEASE_SIGNING_KEY",
+        "PK_RELEASE_SIGNING_PASSPHRASE"
+      ],
+      "variables": [
+        "PK_RELEASE_SIGNING_FINGERPRINT"
+      ]
+    },
+    {
+      "id": "hint",
+      "name": "hint",
+      "needs": [
+        "plan",
+        "publish"
+      ],
+      "after": [
+        "publish"
+      ],
+      "level": 5,
+      "condition": "!cancelled() && needs.publish.result == 'success'",
+      "environment": "",
+      "permissions": [],
+      "inherit": false,
+      "matrix": [],
+      "secrets": [
+        "app-client-id",
+        "app-private-key"
+      ],
+      "variables": []
+    }
+  ]
+}

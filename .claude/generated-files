@@ -1,0 +1,4 @@
+# The files that a tool writes. A hook refuses an edit of them, and
+# mise run generate:check fails in CI when one is not the output of its tool.
+message: run mise run generate, which reads the workflow files.
+docs/src/data/generated/*

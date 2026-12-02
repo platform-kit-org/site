@@ -5,6 +5,7 @@
 //	pk-site hint --component <name> --version <tag> --repository <owner/name>
 //	pk-site package --format deb|rpm --release <release.json> --source <archive> --out <dir>
 //	pk-site record --release <release.json> --files <dir> --builds <dir> --tests <dir> ...
+//	pk-site workflows [--check]
 //
 // The workflow packages of this repository runs it, and so do the tasks of
 // mise.toml.
@@ -26,16 +27,17 @@ type command struct {
 }
 
 var commands = map[string]command{
-	"pages":   {"write the pages of the site", runPages},
-	"fetch":   {"read the releases of the components from GitHub into a data folder", runFetch},
-	"hint":    {"check the hint of the release workflow of kit", runHint},
-	"package": {"write the Debian or the RPM source of the package of a release", runPackage},
-	"check":   {"check that release.json is of a component, a version and a repository", runCheck},
-	"history": {"download the release.json of the older releases of a component, for the changelogs", runHistory},
-	"plan":    {"list the releases that need packages, as a matrix of GitHub Actions", runPlan},
-	"pool":    {"list the packages of the APT and the DNF repository", runPool},
-	"vex":     {"list the programs for the daily VEX check, or merge its results (targets, merge)", runVEX},
-	"record":  {"write the record of the packages of a release and the text of its release of the site", runRecord},
+	"pages":     {"write the pages of the site", runPages},
+	"fetch":     {"read the releases of the components from GitHub into a data folder", runFetch},
+	"hint":      {"check the hint of the release workflow of kit", runHint},
+	"package":   {"write the Debian or the RPM source of the package of a release", runPackage},
+	"check":     {"check that release.json is of a component, a version and a repository", runCheck},
+	"history":   {"download the release.json of the older releases of a component, for the changelogs", runHistory},
+	"plan":      {"list the releases that need packages, as a matrix of GitHub Actions", runPlan},
+	"pool":      {"list the packages of the APT and the DNF repository", runPool},
+	"vex":       {"list the programs for the daily VEX check, or merge its results (targets, merge)", runVEX},
+	"workflows": {"write the job lists of the docs from the workflow files, or check them (--check)", runWorkflows},
+	"record":    {"write the record of the packages of a release and the text of its release of the site", runRecord},
 }
 
 func main() {

@@ -16,8 +16,10 @@ categories:
 
 sidebar:
   - { label: Start, dir: start, ordered: true }
+  - { label: Reference, dir: reference, ordered: true }
 
 tabs:
   - { label: Start, groups: [Start], href: start/overview/ }
+  - { label: Reference, groups: [Reference], href: reference/release-workflow/ }
 
-shots: ['', start/overview/]
+shots: ['', start/overview/, reference/release-workflow/, reference/packages-workflow/]

@@ -4,3 +4,6 @@ pk-metal
 pk-site
 BMC
 BMCs
+syft
+govulncheck
+Sigstore

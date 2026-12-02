@@ -1,0 +1,320 @@
+{
+  "source": "platform-kit-org/site/.github/workflows/packages.yml",
+  "name": "packages",
+  "permissions": [],
+  "events": [
+    {
+      "name": "workflow_dispatch",
+      "detail": []
+    },
+    {
+      "name": "schedule",
+      "detail": [
+        "23 4 * * *",
+        "41 5 * * 1"
+      ]
+    },
+    {
+      "name": "push",
+      "detail": [
+        "main"
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "name": "component",
+      "type": "string",
+      "default": "",
+      "description": "The component of a new release, for example pk-lab. Empty means all."
+    },
+    {
+      "name": "version",
+      "type": "string",
+      "default": "",
+      "description": "The tag of the release, for example v0.1.0."
+    },
+    {
+      "name": "repository",
+      "type": "string",
+      "default": "",
+      "description": "The repository of the release, owner/name."
+    }
+  ],
+  "jobs": [
+    {
+      "id": "plan",
+      "name": "plan",
+      "needs": [],
+      "after": [],
+      "level": 0,
+      "condition": "",
+      "environment": "",
+      "permissions": [
+        "contents: read"
+      ],
+      "inherit": false,
+      "matrix": [],
+      "secrets": [],
+      "variables": []
+    },
+    {
+      "id": "verify",
+      "name": "",
+      "needs": [
+        "plan"
+      ],
+      "after": [
+        "plan"
+      ],
+      "level": 1,
+      "condition": "needs.plan.outputs.count != '0'",
+      "environment": "",
+      "permissions": [
+        "contents: read",
+        "attestations: read"
+      ],
+      "inherit": false,
+      "matrix": [
+        "release"
+      ],
+      "secrets": [],
+      "variables": [
+        "PK_RELEASE_SIGNING_FINGERPRINT"
+      ]
+    },
+    {
+      "id": "package",
+      "name": "",
+      "needs": [
+        "plan",
+        "verify"
+      ],
+      "after": [
+        "verify"
+      ],
+      "level": 2,
+      "condition": "",
+      "environment": "",
+      "permissions": [
+        "contents: read"
+      ],
+      "inherit": false,
+      "matrix": [
+        "release",
+        "format",
+        "platform"
+      ],
+      "secrets": [],
+      "variables": []
+    },
+    {
+      "id": "sign",
+      "name": "",
+      "needs": [
+        "plan",
+        "package"
+      ],
+      "after": [
+        "package"
+      ],
+      "level": 3,
+      "condition": "",
+      "environment": "github-pages",
+      "permissions": [
+        "contents: read"
+      ],
+      "inherit": false,
+      "matrix": [
+        "release"
+      ],
+      "secrets": [
+        "PK_PACKAGES_SIGNING_KEY",
+        "PK_PACKAGES_SIGNING_PASSPHRASE"
+      ],
+      "variables": [
+        "PK_PACKAGES_SIGNING_FINGERPRINT"
+      ]
+    },
+    {
+      "id": "test",
+      "name": "",
+      "needs": [
+        "plan",
+        "sign"
+      ],
+      "after": [
+        "sign"
+      ],
+      "level": 4,
+      "condition": "",
+      "environment": "",
+      "permissions": [
+        "contents: read"
+      ],
+      "inherit": false,
+      "matrix": [
+        "release",
+        "image",
+        "platform"
+      ],
+      "secrets": [],
+      "variables": [
+        "PK_PACKAGES_SIGNING_FINGERPRINT"
+      ]
+    },
+    {
+      "id": "store",
+      "name": "",
+      "needs": [
+        "plan",
+        "verify",
+        "sign",
+        "test"
+      ],
+      "after": [
+        "test"
+      ],
+      "level": 5,
+      "condition": "",
+      "environment": "",
+      "permissions": [
+        "contents: write",
+        "id-token: write",
+        "attestations: write"
+      ],
+      "inherit": false,
+      "matrix": [
+        "release"
+      ],
+      "secrets": [],
+      "variables": [
+        "PK_PACKAGES_SIGNING_FINGERPRINT"
+      ]
+    },
+    {
+      "id": "retest",
+      "name": "",
+      "needs": [
+        "plan"
+      ],
+      "after": [
+        "plan"
+      ],
+      "level": 1,
+      "condition": "needs.plan.outputs.retest == 'true'",
+      "environment": "",
+      "permissions": [
+        "contents: read"
+      ],
+      "inherit": false,
+      "matrix": [
+        "component",
+        "image",
+        "platform"
+      ],
+      "secrets": [],
+      "variables": [
+        "PK_PACKAGES_SIGNING_FINGERPRINT"
+      ]
+    },
+    {
+      "id": "vex",
+      "name": "",
+      "needs": [
+        "plan",
+        "store"
+      ],
+      "after": [
+        "store"
+      ],
+      "level": 6,
+      "condition": "!cancelled() && needs.plan.result == 'success' && needs.plan.outputs.vex == 'true'",
+      "environment": "github-pages",
+      "permissions": [
+        "contents: write",
+        "issues: write",
+        "id-token: write",
+        "attestations: write"
+      ],
+      "inherit": false,
+      "matrix": [
+        "component"
+      ],
+      "secrets": [
+        "PK_PACKAGES_SIGNING_KEY",
+        "PK_PACKAGES_SIGNING_PASSPHRASE"
+      ],
+      "variables": [
+        "PK_PACKAGES_SIGNING_FINGERPRINT",
+        "PK_RELEASE_SIGNING_FINGERPRINT"
+      ]
+    },
+    {
+      "id": "docs",
+      "name": "docs",
+      "needs": [],
+      "after": [],
+      "level": 0,
+      "condition": "",
+      "environment": "",
+      "permissions": [
+        "contents: read"
+      ],
+      "inherit": false,
+      "matrix": [],
+      "secrets": [],
+      "variables": []
+    },
+    {
+      "id": "build",
+      "name": "build",
+      "needs": [
+        "plan",
+        "docs",
+        "store",
+        "vex"
+      ],
+      "after": [
+        "docs",
+        "vex"
+      ],
+      "level": 7,
+      "condition": "!cancelled() && needs.plan.result == 'success' && needs.docs.result == 'success'",
+      "environment": "github-pages",
+      "permissions": [
+        "contents: read"
+      ],
+      "inherit": false,
+      "matrix": [],
+      "secrets": [
+        "PK_PACKAGES_SIGNING_KEY",
+        "PK_PACKAGES_SIGNING_PASSPHRASE"
+      ],
+      "variables": [
+        "PK_PACKAGES_SIGNING_FINGERPRINT"
+      ]
+    },
+    {
+      "id": "deploy",
+      "name": "deploy",
+      "needs": [
+        "build"
+      ],
+      "after": [
+        "build"
+      ],
+      "level": 8,
+      "condition": "",
+      "environment": "github-pages",
+      "permissions": [
+        "pages: write",
+        "id-token: write"
+      ],
+      "inherit": false,
+      "matrix": [],
+      "secrets": [],
+      "variables": []
+    }
+  ]
+}

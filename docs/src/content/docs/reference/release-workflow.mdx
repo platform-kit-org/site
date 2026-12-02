@@ -1,0 +1,108 @@
+---
+title: The release workflow
+description: The jobs of the release workflow of kit, in order. What each job does, which permissions it has, and which secrets it reads.
+type: reference
+xref: { cat: ref, id: release-workflow }
+sidebar:
+  order: 1
+---
+
+import Workflow from '../../../components/Workflow.astro';
+import WorkflowGraph from '../../../components/WorkflowGraph.astro';
+
+Each component makes its releases with one reusable workflow: `release.yml` of
+[kit](https://github.com/platform-kit-org/kit). A component calls it from its own repository, at
+the commit in its `kit.ref`.
+
+The lists on this page come from the workflow file at the commit in `kit.ref` of the site.
+They change when the workflow changes. The check `mise run generate:check` fails in CI until
+the lists and the descriptions below agree with the file.
+
+The page [Release workflow](https://kit.platform-kit.org/reference/release-workflow/) on the site of kit has more.
+It shows the text of the caller and the settings of GoReleaser. It also lists the settings that the owner makes.
+
+## The order of the jobs
+
+<WorkflowGraph
+  workflow="release-workflow"
+  title="The jobs of the release workflow. Each arrow goes from a job to a job that needs it."
+  caption="A job with a colored box runs in an environment."
+/>
+
+## Events and inputs
+
+The workflow runs when another workflow calls it.
+
+<Workflow workflow="release-workflow" part="events" />
+
+<Workflow workflow="release-workflow" part="inputs" />
+
+## The jobs
+
+Each job sets its own permissions. The workflow has none at the top, so a job gets only what it lists.
+
+<Workflow workflow="release-workflow" part="jobs" />
+
+Two rules hold for the jobs:
+
+- Only the job `publish` reads the release subkey. It runs in the environment `release`, which waits for a person.
+- Only the job `hint` reads the secrets of the GitHub App. Its token starts workflows of the site and does nothing else.
+
+A test in the repository of the site fails when another job reads the key.
+
+## What each job does
+
+### `plan`
+
+Finds the version. A run with no version takes the newest notes file above the newest tag.
+It checks that the caller names this workflow at the commit in `kit.ref`.
+It checks the notes file against the writer rules, and it refuses a tag that exists.
+
+For a release, it also checks two facts. The run starts from `main`, and the workflow `ci` passed on the commit.
+The job writes the version, the previous release and the commit of kit to the summary of the run.
+
+### `build`
+
+Builds the programs for amd64 and arm64 with GoReleaser. The programs are static, and the build uses `-trimpath`.
+Then it makes the archives, the SBOMs with syft, the source archive with `vendor/` and the OpenVEX file with govulncheck.
+
+The build does not restore a cache, so a cache that someone poisoned cannot reach a release.
+A dry run also writes `release.json`, and it checks the file against the schema.
+
+### `image`
+
+Runs only when the caller sets the input `image`.
+Builds the image for amd64 and arm64 and pushes it to GHCR by its digest. It gives the image no tag yet.
+It also pushes the provenance and an SBOM attestation of the image to the registry.
+Then it runs the manifest task of the caller, for example the install file with the digest of the image.
+
+### `evidence`
+
+Runs only for a real release, not for a dry run.
+Writes `release.json` and `checksums.txt`.
+Makes one SLSA provenance for all files of `checksums.txt`, and an SBOM attestation for each archive.
+Saves the Sigstore bundles as files of the release.
+
+### `draft`
+
+Makes a draft release with the notes and all files, for a tag that does not exist yet.
+You can read the real release on GitHub before you approve it.
+A new run replaces the draft.
+
+### `publish`
+
+The name of this job is "approve and publish". It runs in the environment `release`, so it waits until a person approves it.
+The person reads the draft first.
+
+After the approval, the job checks that the draft has the files of this run, byte for byte.
+It tags the image with the version and signs `checksums.txt` with the release subkey.
+It uploads the signature and publishes the draft. GitHub makes the tag then, and it locks the tag and the files.
+The job fails when the release is not immutable.
+
+### `hint`
+
+Gets a token of the GitHub App and starts the workflow `packages` of the site, with the component, the version and the repository.
+The site trusts nothing in the hint. It checks the release again.
+
+Without the secrets of the App, the job only warns. The daily run of the site finds the release then.
+The page [](ref:packages-workflow) tells what the site does next.

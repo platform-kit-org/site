@@ -49,6 +49,9 @@ jobs:
       # Separate steps, so that one failing check does not hide the others.
       - name: Common files and repository structure (kit)
         run: mise run kit:check
+      - name: Job lists of the docs
+        if: always()
+        run: mise run generate:check
       - name: Shell scripts
         if: always()
         run: mise run lint:shell

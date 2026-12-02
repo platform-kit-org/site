@@ -50,6 +50,7 @@ Run tasks from the repository root. `mise tasks` lists them.
 | `mise run package:dryrun -- <dist> <name> <out>` | After a change to `packaging/`. A dry run with a throwaway key: build, sign, install tests in three images, the repositories, and install tests from them. `<dist>` is the folder `dist/` of `mise run release:snapshot` of the component. |
 | `mise run docs:check` | After a change to a page in `docs/`. It builds the site, checks the links and runs Vale (an error fails CI). |
 | `mise run site` | To see the whole site: the pages and the docs at `/docs/`. It writes `_site/`. |
+| `mise run generate`, then `mise run generate:check` | After a change to a workflow in `.github/workflows/`, or after `kit:update`. The job lists in `docs/src/data/generated/` come from `packages.yml` and from `release.yml` of kit at `kit.ref`. |
 | `mise run lint` | Before each commit: the common files, golangci-lint, shellcheck, the workflow lint, govulncheck. |
 | `go test ./internal/packaging -update` | After a change to `packaging/<name>/` or to `internal/packaging`. It writes the golden files of the package source again. Read the diff. |
 | `go test ./internal/openvex -update` | After a change to the merge of the VEX files. It writes the golden file again. |
@@ -69,7 +70,9 @@ catches it.
 | Only the jobs `sign`, `build` and `vex` have the package subkey (environment `github-pages`). No job with the key builds code of a component. A pull request runs no job of `packages`. | A build of a release could read the key. | Review of `.github/workflows/packages.yml`. |
 | A file of a pre-release has "." in place of "~" in its name (`record.StorageName`). | GitHub changes the name of a release file, and the record names a file that is not there. | `packaging/store.sh` compares each stored name. |
 | The VEX file of a component only grows: a change of a state adds a statement, and an old statement stays. A statement by a person needs an `@id`. | The history of a state is lost, and a scanner reads a state that nobody can check. | `TestMergeAddsAStatementOnlyForAChange`. |
-| The docs build in a job with no environment. No job with the package subkey runs npm. | A package of npm could read the key. | Review of `.github/workflows/packages.yml`: the job `docs` has no `environment`. |
+| The docs build in a job with no environment. No job with the package subkey runs npm. | A package of npm could read the key. | `TestOnlySignBuildAndVexReadThePackageKey`: the job `docs` has no environment and no secret. |
+| A job list of the docs comes from a workflow file, and each job has a heading `### \`<id>\`` in the section "What each job does" of its page, in the order of the file. | A page that describes jobs that the workflow no longer has. | `TestTheJobListsOfTheDocsAreTheJobsOfTheWorkflows`, `mise run generate:check`. |
+| Only the jobs `sign`, `vex` and `build` read the package subkey, each in the environment `github-pages`. | A job that runs code of a component could read the key. | `TestOnlySignBuildAndVexReadThePackageKey`. |
 | A package passes lintian with the profiles of Debian and Ubuntu with no error and no warning, and rpmlint with no error. Each override (`debian/*.lintian-overrides`) and each filter (`packaging/rpmlintrc`) says why. | A package that the rules of the distribution refuse. | `packaging/deb.sh` and `packaging/rpm.sh`, in the CI job `packages (dry run)`. |
 
 <!-- kit:begin agents -->
