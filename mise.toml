@@ -7,6 +7,11 @@
 # (mise run kit:sync). This file has only what the site adds. A tool or a task
 # of the same name here replaces the common one.
 
+[env]
+# The docs are served at https://platform-kit.org/docs/. The docs system takes
+# the path from this variable (docs/site.yaml has the address of the host).
+PK_DOCS_BASE = "/docs"
+
 [tasks.build]
 description = "Build pk-site, the program that writes the site, into bin/"
 run = 'CGO_ENABLED=0 go build -trimpath -o bin/ ./cmd/pk-site'
@@ -18,6 +23,11 @@ run = "go test ./..."
 [tasks.pages]
 description = "Write the site into _site/: the pages and the files of public/, with the releases of the data folder data/ when it is there"
 run = "go run ./cmd/pk-site pages --out _site --static public $([ -d data ] && echo --data data)"
+
+[tasks.site]
+description = "Write the whole site into _site/: the pages and the docs below /docs/"
+depends = ["pages", "docs:build"]
+run = "rm -rf _site/docs && cp -r docs/dist _site/docs"
 
 [tasks.fetch]
 description = "Read the releases of the components from GitHub into data/ (GH_TOKEN, or no token for the public API)"

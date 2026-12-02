@@ -1,0 +1,32 @@
+---
+title: What these docs cover
+description: The release docs of platform-kit. What they cover, who they are for, and where the code is.
+type: start
+xref: { cat: concept, id: overview }
+sidebar:
+  order: 1
+---
+
+platform-kit has more than one component. Each component has its own releases.
+The apex site, [platform-kit.org](https://platform-kit.org/), lists the releases and builds the packages from them.
+These docs tell how this works.
+
+## Who reads these docs
+
+- You use a component. You want to install it, or to check what you downloaded.
+- You make the releases. You want to know what each workflow does and which settings it needs.
+
+## What the docs cover
+
+- How a component makes a release, and how the release reaches the site.
+- How the site builds, signs and tests the packages.
+- How you install a package, and how you verify a release.
+- The keys, and what to do when you lose one.
+
+## Where the code is
+
+| Part | Repository | What it does |
+| --- | --- | --- |
+| The release workflow | [platform-kit-org/kit](https://github.com/platform-kit-org/kit) | Builds the files of a release, signs them and publishes them. |
+| The site | [platform-kit-org/site](https://github.com/platform-kit-org/site) | Writes the release pages, builds the packages, and serves these docs. |
+| The components | [platform-kit-org/metal](https://github.com/platform-kit-org/metal), [platform-kit-org/lab](https://github.com/platform-kit-org/lab) | Call the release workflow from their own repository. |

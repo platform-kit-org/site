@@ -1,0 +1,23 @@
+# The values of this site. The docs system of platform-kit-org/kit reads them;
+# https://kit.platform-kit.org/reference/site-file/ describes each key.
+#
+# The site is served at https://platform-kit.org/docs/, below the pages that
+# pk-site writes. The build takes the path from PK_DOCS_BASE (mise.toml).
+name: platform-kit
+description: How a release of platform-kit works, from the notes to the packages. How to install a package, how to verify a release, and how the keys and the workflows work.
+url: https://platform-kit.org
+repo: platform-kit-org/site
+kicker: Releases · Packages · Supply chain
+
+categories:
+  concept: { example: How a release works }
+  ext: { example: sigstore.dev }
+  src: { example: packages.yml }
+
+sidebar:
+  - { label: Start, dir: start, ordered: true }
+
+tabs:
+  - { label: Start, groups: [Start], href: start/overview/ }
+
+shots: ['', start/overview/]

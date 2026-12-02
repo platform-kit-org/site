@@ -4,6 +4,7 @@
 .claude/hooks/generated-files.sh
 .claude/settings.json
 .claude/skills/release/SKILL.md
+.config/mise/conf.d/kit-docs.toml
 .config/mise/conf.d/kit-go.toml
 .config/mise/conf.d/kit.toml
 .config/mise/kit.sh
@@ -12,4 +13,7 @@
 .golangci.yml
 CLAUDE.md
 LICENSE
+docs/.vale.ini
+docs/public/favicon.svg
+docs/tsconfig.json
 .claude/kit-files

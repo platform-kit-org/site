@@ -13,6 +13,10 @@ with the package subkey of the project key. Install steps:
 the site checks the published programs for known vulnerabilities and keeps
 the result as OpenVEX files: [platform-kit.org/vex](https://platform-kit.org/vex/).
 
+The docs of the release model are at
+[platform-kit.org/docs](https://platform-kit.org/docs/): how a release works,
+how to install and verify it, and the keys.
+
 ## Status
 
 Experimental. The site has no release of its own.

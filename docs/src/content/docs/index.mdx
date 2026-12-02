@@ -1,0 +1,27 @@
+---
+title: The release docs of platform-kit
+description: How a release of platform-kit works, from the notes to the packages. How to install a package, and how to verify a release.
+template: splash
+type: landing
+tableOfContents: false
+editUrl: false
+lastUpdated: false
+pagefind: false
+hero:
+  title: platform-kit releases
+  tagline: Each component of platform-kit makes its own releases. The site builds the Debian and Fedora packages from them. These pages tell how it works and how you check it.
+  actions:
+    - { text: What these docs cover, link: concept:overview, variant: primary }
+---
+
+## Where to start
+
+- Read [](concept:overview) to see what these docs cover and who they are for.
+
+## The sites of the components
+
+| Component | What it is | Docs |
+| --- | --- | --- |
+| pk-metal | A Kubernetes operator that installs Talos Linux on bare-metal servers. | [metal.platform-kit.org](https://metal.platform-kit.org/) |
+| pk-lab | A virtual site on one workstation, with simulated BMCs. | [lab.platform-kit.org](https://lab.platform-kit.org/) |
+| kit | The parts that all components share. | [kit.platform-kit.org](https://kit.platform-kit.org/) |

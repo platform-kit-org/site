@@ -1,0 +1,35 @@
+# The docs (docs/): build and check them on every pull request that touches
+# them.
+#
+# The steps are in the docs workflow of platform-kit-org/kit, so each site of
+# platform-kit has the same ones. It runs `mise run docs:check`, with the tool
+# versions that mise pins. The commit of kit is the commit of kit.ref
+# (mise run kit:update changes both).
+#
+# This workflow never deploys (deploy: false). The workflow packages builds
+# the docs again, copies them to /docs/ next to the pages and the
+# repositories, and deploys all of them in one Pages artifact. The permissions
+# below are the ones that the workflow of kit asks for its deploy job, which a
+# caller must allow even when the job does not run.
+name: docs
+
+on:
+  push:
+    branches: [main]
+    paths: [docs/**, mise.toml, .config/mise/**, kit.ref, .github/workflows/docs.yml]
+  pull_request:
+    paths: [docs/**, mise.toml, .config/mise/**, kit.ref, .github/workflows/docs.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    uses: platform-kit-org/kit/.github/workflows/docs.yml@d6b04e382fa9b1378705d1a2c5dc779b01982c25
+    with:
+      deploy: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
