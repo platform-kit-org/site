@@ -50,7 +50,11 @@ type Page struct {
 	// Script is true when the page loads releases.js: the tabs and the
 	// choice of a version.
 	Script bool
-	tmpl   string
+	// Redirect is the address of another page of this host, below the
+	// root of the site. A browser goes there at once. The page is also a
+	// link for a client that does not.
+	Redirect string
+	tmpl     string
 }
 
 // Home is the address of the start page from this page.
@@ -109,6 +113,7 @@ func pages(b *builder) []Page {
 		{Path: "index.html", Root: "", Title: "platform-kit", Description: "Open-source building blocks for bare-metal Kubernetes platforms.", Data: b.newestVersions(), tmpl: "index"},
 		{Path: "legal-notice/index.html", Root: "../", Title: "Legal notice · platform-kit", Description: "Legal notice (Impressum) for platform-kit.org and metal.platform-kit.org.", Current: "legal-notice/", tmpl: "legal-notice"},
 		{Path: "privacy/index.html", Root: "../", Title: "Privacy policy · platform-kit", Description: "Privacy policy for platform-kit.org and metal.platform-kit.org.", Current: "privacy/", tmpl: "privacy"},
+		{Path: "install/index.html", Root: "../", Title: "Install · platform-kit", Description: "The short address of the install steps of platform-kit.", Redirect: "docs/use/install-packages/", tmpl: "install"},
 		{Path: "404.html", Root: "/", Title: "Page not found · platform-kit", Description: "This page does not exist.", tmpl: "404"},
 	}
 }

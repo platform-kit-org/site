@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{.Title}}</title>
   <meta name="description" content="{{.Description}}">
+{{- if .Redirect}}
+  <meta http-equiv="refresh" content="0; url={{.Root}}{{.Redirect}}">
+{{- end}}
   <link rel="icon" href="{{.Root}}favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="{{.Root}}site.css">
 {{- if .Script}}
@@ -20,6 +23,7 @@
 {{- end}}
       <a href="{{.Root}}releases/"{{if eq .Current "releases/"}} aria-current="page"{{end}}>releases</a>
       <a href="{{.Root}}packages/"{{if eq .Current "packages/"}} aria-current="page"{{end}}>packages</a>
+      <a href="{{.Root}}docs/">docs</a>
       <a class="pk-nav-org" href="https://github.com/platform-kit-org">GitHub</a>
     </nav>
   </header>
