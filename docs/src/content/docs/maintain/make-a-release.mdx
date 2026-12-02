@@ -15,7 +15,7 @@ You merge the notes, and you approve the publication. [](concept:how-a-release-w
 ## Before you start
 
 - The component calls the release workflow, and it has `.claude/release-surfaces`.
-- The owner made the settings of the environments, the keys and the App.
+- The owner made the settings once: [](howto:settings).
 - The checks of the component pass on `main`. The workflow `ci` must pass on the commit that you release.
 - For a first release, rehearse with a pre-release, for example `v0.1.0-rc.1`.
 
@@ -83,7 +83,7 @@ So a broken build shows before the day of the release.
 | `build` | A change of the build files broke the build. | Run `mise run release:snapshot`, fix it, and merge the fix. |
 | `evidence`, `draft` | A temporary error of GitHub. | Run the failed jobs again. A new run replaces the draft. |
 | `publish` | You rejected the approval, or the draft differs from the run. | Start the workflow again. The release stays private. |
-| `publish` | GitHub published the release, but the release is not immutable. | Set immutable releases to on in the organization. Then make a new patch release. |
+| `publish` | GitHub published the release, but the release is not immutable. | Set immutable releases to on ([](howto:settings)). Then make a new patch release. |
 | `hint` | The GitHub App does not exist, or it lacks the permission. | Nothing. The daily run of the site finds the release. Fix the App later. |
 
 A job that fails before `publish` leaves no tag and no public release. You can start again.

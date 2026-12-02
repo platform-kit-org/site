@@ -1,0 +1,282 @@
+---
+title: Make the settings once
+description: The settings that the owner makes one time before the first release. Immutable releases, the GitHub App, the OpenPGP key, the environments, the rulesets, CODEOWNERS and the GHCR package.
+type: howto
+xref: { cat: howto, id: settings }
+sidebar:
+  order: 5
+---
+
+import Callout from '@platform-kit/docs/components/Callout.astro';
+
+The release workflows need settings that only an owner of the organization can make.
+No workflow makes them, because a workflow must not change its own limits.
+Make them one time, before the first release. It takes about 30 minutes.
+
+## Before you start
+
+- You are an owner of the organization `platform-kit-org`.
+- You have `gh` and `gpg` on a computer that you trust. Run `gh auth login`.
+- You know your GitHub login: `gh api user --jq .login`.
+- The repositories with releases are `kit`, `lab` and `metal`. The repository `site` has the packages.
+
+<Callout type="warning">
+Do not paste a secret into a chat, a ticket or a pull request. Use the commands below. They read the secret from a file.
+</Callout>
+
+## The names
+
+Each name is the exact name that the workflows read. A wrong name makes a job fail.
+
+| Name | Kind | Where | Used by |
+| --- | --- | --- | --- |
+| `release` | Environment | `kit`, `lab`, `metal` | The job "approve and publish" |
+| `PK_RELEASE_SIGNING_KEY` | Secret | Environment `release` | The release subkey, armored |
+| `PK_RELEASE_SIGNING_PASSPHRASE` | Secret (optional) | Environment `release` | The passphrase of the release subkey |
+| `PK_RELEASE_SIGNING_FINGERPRINT` | Variable (optional) | Environment `release`, and the repository `site` | The fingerprint of the release subkey |
+| `PK_RELEASE_APP_CLIENT_ID` | Organization secret | `kit`, `lab`, `metal` | The caller of the release workflow |
+| `PK_RELEASE_APP_PRIVATE_KEY` | Organization secret | `kit`, `lab`, `metal` | The caller of the release workflow |
+| `github-pages` | Environment | `site` | The jobs `sign`, `vex`, `build` and `deploy` |
+| `PK_PACKAGES_SIGNING_KEY` | Secret | Environment `github-pages` | The package subkey, armored |
+| `PK_PACKAGES_SIGNING_PASSPHRASE` | Secret | Environment `github-pages` | The passphrase of the package subkey |
+| `PK_PACKAGES_SIGNING_FINGERPRINT` | Variable | Environment `github-pages` | The fingerprint of the package subkey |
+
+The variable `PK_RELEASE_SIGNING_FINGERPRINT` must also be a variable of the repository `site`.
+The jobs `verify` and `retest` have no environment, so they read the repository variable.
+
+## 1. Set immutable releases to on
+
+An immutable release locks its tag and its files. The release workflow fails when a release is not immutable.
+
+1. Open the settings of the organization, and find the setting for immutable releases in the section for repositories.
+2. Set it to on for all repositories, or for `kit`, `lab`, `metal` and `site`.
+
+After the first release, check it:
+
+```sh
+gh api repos/platform-kit-org/lab/releases/tags/v0.1.0 --jq .immutable
+```
+
+The answer must be `true`.
+
+## 2. Make the OpenPGP key
+
+The project has one key. The primary key only certifies. It stays offline.
+Two signing subkeys do the work: the package subkey and the release subkey. Each expires after 2 years.
+
+1. Use a new temporary keyring. Use a current GnuPG.
+
+   ```sh
+   export GNUPGHOME=$(mktemp -d)
+   chmod 700 "$GNUPGHOME"
+   ```
+
+2. Make the primary key. It has no expiry, because a new primary key means a new fingerprint for all users. GnuPG asks for a passphrase.
+
+   ```sh
+   gpg --quick-generate-key 'platform-kit <d.klein@gsi.de>' rsa4096 cert never
+   fpr=$(gpg --list-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')
+   ```
+
+   Use the address of the maintainer. It is also in `packaging/maintainer` of the site.
+
+3. Add the two signing subkeys.
+
+   ```sh
+   gpg --quick-add-key "$fpr" rsa4096 sign 2y
+   gpg --quick-add-key "$fpr" rsa4096 sign 2y
+   gpg --list-keys --with-subkey-fingerprints
+   ```
+
+   The first subkey is the package subkey. The second is the release subkey. Write down both fingerprints.
+
+4. Check that the key has no SHA-1 self-signature. Debian 13 refuses such a key.
+
+   ```sh
+   gpg --armor --export "$fpr" | gpg --list-packets | grep 'digest algo'
+   ```
+
+   Each line must show `digest algo 8` or `digest algo 10`. A line with `digest algo 2` means SHA-1: make the key again with a newer GnuPG.
+
+5. Back up the primary key. Keep it in two places that are not the repository. A hardware token is better than a file.
+
+   ```sh
+   gpg --armor --export-secret-keys "$fpr" | gpg --symmetric --armor -o platform-kit-primary.asc.gpg
+   ```
+
+   Test the backup: import it in a new keyring and list the key.
+
+6. Export the public key, and each subkey with its secret part. The `!` exports that subkey only.
+
+   ```sh
+   gpg --armor --export "$fpr" > platform-kit.asc
+   gpg --armor --export-secret-subkeys '<package subkey>!' > package-subkey.asc
+   gpg --armor --export-secret-subkeys '<release subkey>!' > release-subkey.asc
+   ```
+
+7. Put the public key in the site repository at `packaging/keys/platform-kit.asc`, in a pull request. The site publishes it at `https://platform-kit.org/packages/platform-kit.asc`.
+8. Add the fingerprint of the primary key to `SECURITY.md` of each repository, or link [](ref:keys).
+
+Keep the exported subkey files until you finish sections 4 and 5. Then delete them.
+
+## 3. Make the GitHub App
+
+The App starts the workflow `packages` of the site after a release. It can do nothing else.
+
+1. Open the settings of the organization. Go to Developer settings, GitHub Apps, New GitHub App.
+2. Set the name to `platform-kit-release`. Make the webhook inactive. Give the repository permission `Actions` the access `Read and write`. Give no other permission.
+3. Choose "Only on this account" and create the App.
+4. Write down the client ID. Make a private key. GitHub downloads a `.pem` file.
+5. Install the App on `platform-kit-org/site` only. Choose "Only select repositories".
+6. Make the two organization secrets. They are available to the repositories with releases only.
+
+   ```sh
+   gh secret set PK_RELEASE_APP_CLIENT_ID --org platform-kit-org --repos kit,lab,metal --body '<client ID>'
+   gh secret set PK_RELEASE_APP_PRIVATE_KEY --org platform-kit-org --repos kit,lab,metal < platform-kit-release.pem
+   shred -u platform-kit-release.pem
+   ```
+
+Without the App, a release still works. The job `hint` only warns, and the daily run of the site finds the release.
+
+## 4. Make the environment of a component
+
+Do this for each of `kit`, `lab` and `metal`. The environment `release` holds the release subkey.
+The job "approve and publish" waits for you in this environment. Only runs of `main` can use it.
+
+1. Get your user ID.
+
+   ```sh
+   id=$(gh api user --jq .id)
+   ```
+
+2. Make the environment with you as the reviewer, and with `main` as the only branch.
+
+   ```sh
+   repo=platform-kit-org/lab
+   echo "{\"reviewers\":[{\"type\":\"User\",\"id\":$id}],\"prevent_self_review\":false,
+   \"deployment_branch_policy\":{\"protected_branches\":false,\"custom_branch_policies\":true}}" |
+     gh api -X PUT "repos/$repo/environments/release" --input -
+   gh api -X POST "repos/$repo/environments/release/deployment-branch-policies" -f name=main -f type=branch
+   ```
+
+   Keep `prevent_self_review` off. You are the only maintainer, and you must be able to approve your own release.
+
+3. Add the release subkey.
+
+   ```sh
+   gh secret set PK_RELEASE_SIGNING_KEY --env release -R "$repo" < release-subkey.asc
+   gh secret set PK_RELEASE_SIGNING_PASSPHRASE --env release -R "$repo"
+   gh variable set PK_RELEASE_SIGNING_FINGERPRINT --env release -R "$repo" --body '<release subkey>'
+   ```
+
+   The second command asks for the passphrase. Skip it when the subkey has no passphrase.
+
+4. Check the environment.
+
+   ```sh
+   gh api "repos/$repo/environments/release" --jq '{reviewers: [.protection_rules[].reviewers[]?.reviewer.login], branches: .deployment_branch_policy}'
+   ```
+
+## 5. Make the environment of the site
+
+The environment `github-pages` of the site holds the package subkey. Only runs of `main` can use it.
+The jobs `sign`, `vex`, `build` and `deploy` use it.
+
+1. Make the environment with `main` as the only branch. It needs no reviewer, because the jobs run each day.
+
+   ```sh
+   repo=platform-kit-org/site
+   echo '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' |
+     gh api -X PUT "repos/$repo/environments/github-pages" --input -
+   gh api -X POST "repos/$repo/environments/github-pages/deployment-branch-policies" -f name=main -f type=branch
+   ```
+
+2. Add the package subkey.
+
+   ```sh
+   gh secret set PK_PACKAGES_SIGNING_KEY --env github-pages -R "$repo" < package-subkey.asc
+   gh secret set PK_PACKAGES_SIGNING_PASSPHRASE --env github-pages -R "$repo"
+   gh variable set PK_PACKAGES_SIGNING_FINGERPRINT --env github-pages -R "$repo" --body '<package subkey>'
+   ```
+
+3. Add the fingerprint of the release subkey as a variable of the repository.
+
+   ```sh
+   gh variable set PK_RELEASE_SIGNING_FINGERPRINT -R "$repo" --body '<release subkey>'
+   ```
+
+4. Set the source of GitHub Pages to "GitHub Actions". The custom domain is `platform-kit.org`.
+
+   ```sh
+   gh api -X PUT repos/platform-kit-org/site/pages -f build_type=workflow
+   ```
+
+5. Delete the exported subkey files and the temporary keyring.
+
+   ```sh
+   shred -u package-subkey.asc release-subkey.asc
+   rm -rf "$GNUPGHOME"; unset GNUPGHOME
+   ```
+
+## 6. Make the rulesets
+
+A ruleset on tags keeps a tag safe. A ruleset on the branch `vex` keeps the VEX history complete.
+A ruleset applies to the repository where you make it.
+
+1. Protect the tags `v*` in `kit`, `lab` and `metal`. Nobody can move or delete a tag.
+
+   ```sh
+   echo '{"name":"release tags","target":"tag","enforcement":"active",
+   "conditions":{"ref_name":{"include":["refs/tags/v*"],"exclude":[]}},
+   "rules":[{"type":"update"},{"type":"deletion"},{"type":"non_fast_forward"}]}' |
+     gh api -X POST "repos/platform-kit-org/lab/rulesets" --input -
+   ```
+
+2. Add the rule "Restrict creations" to the same ruleset in the settings of the repository. Allow the release workflow as the only way to make a `v*` tag.
+   If the settings do not accept the GitHub Actions app as an exception, leave the creation open.
+   An immutable release locks the tag when it publishes.
+
+3. Protect the branch `vex` in `site`. Nobody can force-push it or delete it. The job `vex` only adds commits.
+
+   ```sh
+   echo '{"name":"vex history","target":"branch","enforcement":"active",
+   "conditions":{"ref_name":{"include":["refs/heads/vex"],"exclude":[]}},
+   "rules":[{"type":"deletion"},{"type":"non_fast_forward"}]}' |
+     gh api -X POST "repos/platform-kit-org/site/rulesets" --input -
+   ```
+
+4. Optional: add the check `title and text` to the checks that the ruleset of `main` needs. It checks the text of each pull request.
+
+## 7. Add CODEOWNERS for the workflows
+
+A change of a workflow can read a secret of an environment. So a change of `.github/` needs your review. Each repository has the file `.github/CODEOWNERS`:
+
+```text
+# A change of a workflow or of the release settings needs the owner.
+/.github/ @dennisklein
+```
+
+1. In the ruleset of `main`, set the review by code owners to on.
+2. Add the role `Repository admin` to the bypass list of the ruleset, for pull requests only. You cannot approve your own pull request, so without the bypass you cannot merge a change of `.github/`.
+
+## 8. Make the package of the image public
+
+This step is for `pk-metal`. Do it after the first release pushes the image.
+
+1. Open the package `pk-metal` of the organization, and open its settings.
+2. Change the visibility to public. The organization must allow public packages.
+3. Link the package to the repository `metal`, and give that repository the access `Write` in "Manage Actions access". The label `org.opencontainers.image.source` of the image links it already.
+4. If the organization limits `GITHUB_TOKEN`, allow workflows to write packages. This is a setting of the organization for Packages.
+
+Check the image:
+
+```sh
+docker pull ghcr.io/platform-kit-org/pk-metal:v0.1.0
+```
+
+## Check the result
+
+- Each repository with releases has the environment `release`, and a dry run of the release workflow passes: [](howto:make-a-release).
+- The site has the environment `github-pages`, and the workflow `packages` signs the repositories.
+- `https://platform-kit.org/packages/platform-kit.asc` shows the key, and [](ref:keys) shows its fingerprint.
+- The first release of `kit` is immutable.
