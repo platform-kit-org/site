@@ -79,6 +79,6 @@ func TestGoldenReleases(t *testing.T) {
 	set, err := releases.Load(filepath.Join("testdata", "data"), names)
 	require.NoError(t, err)
 	out := t.TempDir()
-	require.NoError(t, Build(Config{Out: out, Catalog: catalog, Releases: set}))
+	require.NoError(t, Build(Config{Out: out, Catalog: catalog, Releases: set, Fingerprint: "4A1B9C0D2E3F40516273849506A7B8C9D0E1F203"}))
 	checkGolden(t, "releases", out)
 }

@@ -31,3 +31,8 @@ depends = ["kit:check", "lint:go", "lint:shell", "lint:actions", "lint:vuln"]
 description = "Build the packages of one release in containers, with lintian or rpmlint: mise run package -- deb|rpm <release.json> <source archive> <out> [full|binary]"
 depends = ["build"]
 run = "packaging/build.sh"
+
+[tasks."package:dryrun"]
+description = "A dry run of the packages of one release with a throwaway key: build, sign, install tests, repositories: mise run package:dryrun -- <dist> <name> <out>"
+depends = ["build"]
+run = "packaging/dryrun.sh"

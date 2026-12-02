@@ -26,6 +26,9 @@ type Config struct {
 	Catalog *Catalog
 	// Releases is the set of the releases. Nil means no release.
 	Releases *releases.Set
+	// Fingerprint is the fingerprint of the project key, for the page
+	// /packages/. Empty means that the key is not published yet.
+	Fingerprint string
 }
 
 // Page is one page of the site, as the templates see it.
@@ -87,7 +90,7 @@ func Build(cfg Config) error {
 		set = releases.Empty()
 	}
 	b := &builder{catalog: cfg.Catalog, set: set}
-	all := pages(b)
+	all := append(pages(b), b.packagesPage(cfg.Fingerprint))
 	more, err := b.releasePages()
 	if err != nil {
 		return err

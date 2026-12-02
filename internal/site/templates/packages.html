@@ -1,0 +1,45 @@
+{{define "packages"}}
+    <p class="pk-kicker">Packages</p>
+    <h1>Packages</h1>
+    <p class="pk-tagline">An APT repository for Debian and Ubuntu, and a DNF repository for Fedora, for amd64 and arm64. The channel is testing.</p>
+{{- with .Data}}
+    <h2>The key</h2>
+    <p>The package subkey of the project key signs each repository and each RPM. apt and dnf check each signature.{{if .Fingerprint}} The fingerprint of the project key:{{end}}</p>
+{{- if .Fingerprint}}
+    <pre><code>{{.Fingerprint}}</code></pre>
+    <p class="pk-note">Compare it with the output of <code>gpg --show-keys platform-kit.asc</code> before you use the key.</p>
+{{- else}}
+    <p class="pk-note">The key is not published yet.</p>
+{{- end}}
+    <h2>Debian and Ubuntu</h2>
+    <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSLo /etc/apt/keyrings/platform-kit.asc \
+  {{.Origin}}/packages/platform-kit.asc
+sudo curl -fsSLo /etc/apt/sources.list.d/platform-kit.sources \
+  {{.Origin}}/packages/platform-kit.sources
+sudo apt update
+sudo apt install {{.Names}}</code></pre>
+    <p class="pk-note"><a href="platform-kit.sources">platform-kit.sources</a> names the suite testing, the component main and the key in Signed-By.</p>
+    <h2>Fedora</h2>
+    <pre><code>sudo dnf config-manager addrepo \
+  --from-repofile={{.Origin}}/packages/platform-kit.repo
+sudo dnf install {{.Names}}</code></pre>
+    <p class="pk-note"><a href="platform-kit.repo">platform-kit.repo</a> sets gpgcheck=1 and repo_gpgcheck=1.</p>
+    <h2>In the repositories</h2>
+    <p>The {{.Newest}} newest releases of each component. The packages of an older release stay in its release of the site: see its release page.</p>
+{{- if .Components}}
+    <table class="pk-table">
+      <thead><tr><th scope="col">Component</th><th scope="col">Release</th><th scope="col">deb</th><th scope="col">rpm</th></tr></thead>
+      <tbody>
+{{- range .Components}}
+{{- range .Releases}}
+        <tr><td>{{.Component}}</td><td><a href="{{.Page}}">{{.Version}}</a></td><td>{{.Deb}}</td><td>{{.RPM}}</td></tr>
+{{- end}}
+{{- end}}
+      </tbody>
+    </table>
+{{- else}}
+    <p class="pk-note">No release has packages yet.</p>
+{{- end}}
+{{- end}}
+{{- end}}

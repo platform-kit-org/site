@@ -14,6 +14,7 @@ func runPages(args []string, stdout io.Writer) error {
 	out := fs.String("out", "_site", "the folder of the site; pk-site removes it first")
 	static := fs.String("static", "public", "the folder of the static files")
 	data := fs.String("data", "", "the data folder of the releases (pk-site fetch); empty means no release")
+	fpr := fs.String("fingerprint", "", "the fingerprint of the project key, for the page /packages/")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -33,7 +34,7 @@ func runPages(args []string, stdout io.Writer) error {
 	if err := os.RemoveAll(*out); err != nil {
 		return err
 	}
-	if err := site.Build(site.Config{Out: *out, Static: *static, Catalog: catalog, Releases: set}); err != nil {
+	if err := site.Build(site.Config{Out: *out, Static: *static, Catalog: catalog, Releases: set, Fingerprint: *fpr}); err != nil {
 		return err
 	}
 	fmt.Fprintf(stdout, "pk-site: the site is in %s\n", *out)

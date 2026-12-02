@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Packages · platform-kit</title>
+  <meta name="description" content="The APT and DNF repositories of platform-kit: the key, the install steps and the packages.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <header class="pk-header">
+    <a class="pk-brand" href="../">platform-kit</a>
+    <nav class="pk-nav" aria-label="Components">
+      <a href="https://metal.platform-kit.org/">pk-metal</a>
+      <a href="https://lab.platform-kit.org/">pk-lab</a>
+      <a href="https://kit.platform-kit.org/">kit</a>
+      <a href="https://github.com/platform-kit-org/net">pk-net</a>
+      <a href="../releases/">releases</a>
+      <a href="../packages/" aria-current="page">packages</a>
+      <a class="pk-nav-org" href="https://github.com/platform-kit-org">GitHub</a>
+    </nav>
+  </header>
+  <main class="pk-main">
+    <p class="pk-kicker">Packages</p>
+    <h1>Packages</h1>
+    <p class="pk-tagline">An APT repository for Debian and Ubuntu, and a DNF repository for Fedora, for amd64 and arm64. The channel is testing.</p>
+    <h2>The key</h2>
+    <p>The package subkey of the project key signs each repository and each RPM. apt and dnf check each signature.</p>
+    <p class="pk-note">The key is not published yet.</p>
+    <h2>Debian and Ubuntu</h2>
+    <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSLo /etc/apt/keyrings/platform-kit.asc \
+  https://platform-kit.org/packages/platform-kit.asc
+sudo curl -fsSLo /etc/apt/sources.list.d/platform-kit.sources \
+  https://platform-kit.org/packages/platform-kit.sources
+sudo apt update
+sudo apt install pk-metal pk-lab</code></pre>
+    <p class="pk-note"><a href="platform-kit.sources">platform-kit.sources</a> names the suite testing, the component main and the key in Signed-By.</p>
+    <h2>Fedora</h2>
+    <pre><code>sudo dnf config-manager addrepo \
+  --from-repofile=https://platform-kit.org/packages/platform-kit.repo
+sudo dnf install pk-metal pk-lab</code></pre>
+    <p class="pk-note"><a href="platform-kit.repo">platform-kit.repo</a> sets gpgcheck=1 and repo_gpgcheck=1.</p>
+    <h2>In the repositories</h2>
+    <p>The 3 newest releases of each component. The packages of an older release stay in its release of the site: see its release page.</p>
+    <p class="pk-note">No release has packages yet.</p>
+  </main>
+  <footer class="pk-footer">
+    <nav class="pk-legal" aria-label="Legal">
+      <a href="../legal-notice/">Legal notice</a>
+      <a href="../privacy/">Privacy policy</a>
+    </nav>
+  </footer>
+</body>
+</html>

@@ -2,8 +2,9 @@
 # packages. The program pk-site reads the releases of the components from
 # GitHub. For each release without packages, the jobs check the release,
 # build the .deb and .rpm packages, sign them, test them and store them in a
-# release pkg/<component>/<version> of this repository. Then the site is
-# written and deployed to GitHub Pages from the main branch.
+# release pkg/<component>/<version> of this repository. Then the site and the
+# APT and DNF repositories are written and deployed to GitHub Pages from the
+# main branch.
 #
 # What starts a run:
 #   workflow_dispatch  the hint of the release workflow of kit, with the
@@ -14,7 +15,8 @@
 #
 # The site trusts nothing in the hint: pk-site checks that it names a
 # component of the site, and the jobs read each release from GitHub. Only
-# the job sign has the package subkey, and it builds no code. Actions are
+# the jobs sign and build have the package subkey, and they build no code of
+# a component. Actions are
 # pinned to a commit; the tag is in the comment next to it.
 name: packages
 
@@ -337,21 +339,51 @@ jobs:
     # A release that fails stays out of the site; the next run tries again.
     if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
+    # The package subkey signs the indexes of the repositories.
+    environment: github-pages
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # No cache: the job that deploys builds from the module only.
       - uses: platform-kit-org/kit/.github/actions/setup@d6b04e382fa9b1378705d1a2c5dc779b01982c25
+      - run: mise run build
       - name: Read the releases from GitHub
         env:
           GH_TOKEN: ${{ github.token }}
-        run: go run ./cmd/pk-site fetch --out data
+        run: bin/pk-site fetch --out data
       - name: Write the site
-        run: go run ./cmd/pk-site pages --out _site --static public --data data
+        run: |
+          fpr=
+          if [ -f packaging/keys/platform-kit.asc ]; then
+            fpr=$(gpg --batch --show-keys --with-colons packaging/keys/platform-kit.asc | awk -F: '$1 == "fpr" { print $10; exit }')
+            mkdir -p _site/packages
+          fi
+          bin/pk-site pages --out _site --static public --data data --fingerprint "$fpr"
+          if [ -n "$fpr" ]; then cp packaging/keys/platform-kit.asc _site/packages/; fi
+      # The packages of the newest releases, from the releases of the site,
+      # each one checked against the signed SHA256SUMS of its release.
+      - name: Write and sign the APT and DNF repositories
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PK_PACKAGES_FINGERPRINT: ${{ vars.PK_PACKAGES_SIGNING_FINGERPRINT }}
+          PK_SIGNING_KEY: ${{ secrets.PK_PACKAGES_SIGNING_KEY }}
+          PK_SIGNING_PASSPHRASE: ${{ secrets.PK_PACKAGES_SIGNING_PASSPHRASE }}
+          PK_SIGNING_FINGERPRINT: ${{ vars.PK_PACKAGES_SIGNING_FINGERPRINT }}
+        run: |
+          bin/pk-site pool --data data > pool.txt
+          if [ ! -s pool.txt ]; then
+            echo "No release has packages yet: no repositories." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends apt-utils createrepo-c
+          packaging/collect.sh pool.txt pool
+          packaging/repo.sh pool repo
+          cp -r repo/deb repo/rpm _site/packages/
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site

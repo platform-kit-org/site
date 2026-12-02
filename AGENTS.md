@@ -24,7 +24,9 @@ The jobs of `packages` check each release (`packaging/verify.sh`), build,
 sign (`packaging/sign.sh`), test (`packaging/test-files.sh`) and store the
 packages in an immutable release `pkg/<component>/<version>` of this
 repository, with the record `<component>_<number>_packages.json`
-(`internal/record`).
+(`internal/record`). The job `build` copies the packages of the 3 newest
+releases of each component from there and writes the APT and DNF
+repositories (`packaging/repo.sh`) below `/packages/`.
 
 ## Commands
 
@@ -35,6 +37,7 @@ Run tasks from the repository root. `mise tasks` lists them.
 | `mise run test` | Each change to Go code or to a template. |
 | `go test ./internal/site -update` | After a change to a template or to the components. It writes the golden files again. Read the diff. |
 | `mise run fetch`, then `mise run pages` | To see the site with the releases of today: it writes `data/` and `_site/`. |
+| `mise run package:dryrun -- <dist> <name> <out>` | After a change to `packaging/`. A dry run with a throwaway key: build, sign, install tests in three images, the repositories, and install tests from them. `<dist>` is the folder `dist/` of `mise run release:snapshot` of the component. |
 | `mise run lint` | Before each commit: the common files, golangci-lint, shellcheck, the workflow lint, govulncheck. |
 | `go test ./internal/packaging -update` | After a change to `packaging/<name>/` or to `internal/packaging`. It writes the golden files of the package source again. Read the diff. |
 | `go test ./internal/record -update` | After a change to `internal/record/notes.md.tmpl`. It writes the golden text of the release of the site again. |

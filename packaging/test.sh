@@ -10,7 +10,13 @@
 # SHA256SUMS.asc and SHA256SUMS before. dnf checks the signature of the RPM
 # again. The last line of the output is the result as JSON, for the record.
 #
+# With PK_TEST_REPO, test.sh installs from the repository of the site
+# instead, with the files platform-kit.sources and platform-kit.repo of the
+# site at /public: apt and dnf check the signatures of the indexes.
+#
 #   PK_TEST_IMAGE    the image, with its digest, for the record
+#   PK_TEST_REPO     the address of /packages/ of a site, for example
+#                    https://platform-kit.org/packages or file:///repo
 #   PK_TEST_OFFLINE  no package of the distribution: no Recommends (a test
 #                    on a workstation without the mirrors)
 set -euo pipefail
@@ -26,9 +32,21 @@ json() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
 
 if command -v apt-get >/dev/null; then
   arch=$(dpkg --print-architecture)
-  file=$(find "$dir" -maxdepth 1 -name "${name}_*_$arch.deb" | head -n 1)
-  [ -n "$file" ] || die "no package ${name}_*_$arch.deb in $dir"
+  if [ -n "${PK_TEST_REPO:-}" ]; then
+    install -d -m 0755 /etc/apt/keyrings
+    cp "$key" /etc/apt/keyrings/platform-kit.asc
+    sed "s|^URIs: .*|URIs: $PK_TEST_REPO/deb|" /public/platform-kit.sources >/etc/apt/sources.list.d/platform-kit.sources
+    if [ -n "${PK_TEST_OFFLINE:-}" ]; then
+      find /etc/apt/sources.list.d -type f ! -name platform-kit.sources -delete
+      rm -f /etc/apt/sources.list
+    fi
+    file=$name
+  else
+    file=$(find "$dir" -maxdepth 1 -name "${name}_*_$arch.deb" | head -n 1)
+    [ -n "$file" ] || die "no package ${name}_*_$arch.deb in $dir"
+  fi
   if [ -n "${PK_TEST_OFFLINE:-}" ]; then
+    [ -z "${PK_TEST_REPO:-}" ] || apt-get update -q
     apt-get install -y -q --no-install-recommends "$file"
   else
     apt-get update -q
@@ -37,12 +55,20 @@ if command -v apt-get >/dev/null; then
   package="$name $(dpkg-query -W -f '${Version}' "$name")"
 else
   arch=$(uname -m)
-  file=$(find "$dir" -maxdepth 1 -name "$name-*.$arch.rpm" | head -n 1)
-  [ -n "$file" ] || die "no package $name-*.$arch.rpm in $dir"
-  rpmkeys --import "$key"
-  rpmkeys --checksig "$file" | grep -q ': digests signatures OK$' || die "$(basename "$file"): the signature does not check"
+  if [ -n "${PK_TEST_REPO:-}" ]; then
+    sed -e "s|^baseurl=.*|baseurl=$PK_TEST_REPO/rpm/testing|" -e "s|^gpgkey=.*|gpgkey=file://$key|" \
+      /public/platform-kit.repo >/etc/yum.repos.d/platform-kit.repo
+    file=$name
+    only=(--disablerepo='*' --enablerepo=platform-kit)
+  else
+    file=$(find "$dir" -maxdepth 1 -name "$name-*.$arch.rpm" | head -n 1)
+    [ -n "$file" ] || die "no package $name-*.$arch.rpm in $dir"
+    rpmkeys --import "$key"
+    rpmkeys --checksig "$file" | grep -q ': digests signatures OK$' || die "$(basename "$file"): the signature does not check"
+    only=(--disablerepo='*')
+  fi
   if [ -n "${PK_TEST_OFFLINE:-}" ]; then
-    dnf -y -q --disablerepo='*' --setopt=install_weak_deps=False --setopt=localpkg_gpgcheck=1 install "$file"
+    dnf -y -q "${only[@]}" --setopt=install_weak_deps=False --setopt=localpkg_gpgcheck=1 install "$file"
   else
     dnf -y -q --setopt=localpkg_gpgcheck=1 install "$file"
   fi

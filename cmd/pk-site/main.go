@@ -33,6 +33,7 @@ var commands = map[string]command{
 	"check":   {"check that release.json is of a component, a version and a repository", runCheck},
 	"history": {"download the release.json of the older releases of a component, for the changelogs", runHistory},
 	"plan":    {"list the releases that need packages, as a matrix of GitHub Actions", runPlan},
+	"pool":    {"list the packages of the APT and the DNF repository", runPool},
 	"record":  {"write the record of the packages of a release and the text of its release of the site", runRecord},
 }
 

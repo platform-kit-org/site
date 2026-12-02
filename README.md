@@ -1,9 +1,15 @@
 # site
 
 The apex site of [platform-kit](https://platform-kit.org/): the start page,
-the release pages of each component with their Atom feeds, the legal notice
-and the privacy policy. The program `pk-site` writes the pages, and GitHub
-Pages serves them from this repository.
+the release pages of each component with their Atom feeds, the APT and DNF
+repositories of the packages, the legal notice and the privacy policy. The
+program `pk-site` writes the pages, and GitHub Pages serves them from this
+repository.
+
+The site builds the .deb and .rpm packages of each release of pk-lab and
+pk-metal after the rules of Debian and Fedora (`packaging/`). It signs them
+with the package subkey of the project key. Install steps:
+[platform-kit.org/packages](https://platform-kit.org/packages/).
 
 ## Status
 

@@ -1,0 +1,10 @@
+# The DNF repository of platform-kit, channel testing.
+# Install: https://platform-kit.org/packages/
+[platform-kit]
+name=platform-kit (testing)
+baseurl=https://platform-kit.org/packages/rpm/testing
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://platform-kit.org/packages/platform-kit.asc
+metadata_expire=1d

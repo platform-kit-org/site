@@ -7,6 +7,7 @@ import (
 	"html/template"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
@@ -347,4 +348,71 @@ func (b *builder) feeds(out string) error {
 	}
 	sortViews(all)
 	return b.feed(filepath.Join(out, "releases", "feed.xml"), "platform-kit releases", "releases/feed.xml", all)
+}
+
+// packagesView is the data of the page /packages/.
+type packagesView struct {
+	Origin string
+	// Fingerprint is the fingerprint of the project key in groups of 4, or
+	// empty.
+	Fingerprint string
+	// Names are the packages, for the install command.
+	Names      string
+	Newest     int
+	Components []packagesComponent
+}
+
+type packagesComponent struct {
+	Name     string
+	Releases []packagesRelease
+}
+
+type packagesRelease struct {
+	Component, Version, Page, Deb, RPM string
+}
+
+// packagesPage is the page /packages/: the install steps and the releases
+// in the repositories.
+func (b *builder) packagesPage(fpr string) Page {
+	v := &packagesView{Origin: Origin, Fingerprint: groups(fpr), Newest: Published}
+	var names []string
+	for _, comp := range b.catalog.Components {
+		if !comp.Packages {
+			continue
+		}
+		names = append(names, comp.Name)
+		pc := packagesComponent{Name: comp.Name}
+		for _, r := range b.set.Published(comp.Name, Published) {
+			pc.Releases = append(pc.Releases, packagesRelease{
+				Component: comp.Name, Version: r.Index.Version,
+				Page: "../releases/" + comp.Name + "/" + r.Index.Version + "/",
+				Deb:  r.Packages.Deb.Version, RPM: r.Packages.RPM.Version,
+			})
+		}
+		if len(pc.Releases) > 0 {
+			v.Components = append(v.Components, pc)
+		}
+	}
+	sort.Sort(sort.Reverse(sort.StringSlice(names)))
+	v.Names = strings.Join(names, " ")
+	return Page{
+		Path: "packages/index.html", Root: "../", Title: "Packages · platform-kit",
+		Description: "The APT and DNF repositories of platform-kit: the key, the install steps and the packages.",
+		Current:     "packages/", Data: v, tmpl: "packages",
+	}
+}
+
+// groups writes a fingerprint in groups of 4 digits, with two spaces in the
+// middle, as gpg shows it.
+func groups(fpr string) string {
+	fpr = strings.ToUpper(strings.ReplaceAll(fpr, " ", ""))
+	var parts []string
+	for i := 0; i < len(fpr); i += 4 {
+		end := min(i+4, len(fpr))
+		if i == len(fpr)/2 && i > 0 {
+			parts = append(parts, "")
+		}
+		parts = append(parts, fpr[i:end])
+	}
+	return strings.Join(parts, " ")
 }
