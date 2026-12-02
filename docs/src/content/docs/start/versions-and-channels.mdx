@@ -1,0 +1,60 @@
+---
+title: Versions and channels
+description: How each component counts its versions, what a tag means, and what the channel testing of the repositories holds.
+type: concept
+xref: { cat: concept, id: versions-and-channels }
+sidebar:
+  order: 3
+---
+
+## One version for each component
+
+Each component counts its own versions with [Semantic Versioning](https://semver.org/).
+The components change at different speeds, so there is no version of the whole platform.
+The names of the releases are for example pk-metal v0.2.0, pk-lab v0.1.3 and kit v0.4.0.
+
+The tag is `vX.Y.Z` at the root of the repository. It is also the version of the Go module.
+The tag is permanent: the Go module proxy keeps it for ever, and an immutable release locks it.
+
+## What raises which number
+
+The agent that writes the notes proposes the number from the pull requests since the last tag.
+You can change it in the notes pull request. The workflow takes the version from the notes file.
+
+| Change | Before v1.0.0 | From v1.0.0 |
+| --- | --- | --- |
+| A breaking change: `!` in the type, or a `BREAKING CHANGE:` text | minor | major |
+| `feat` | patch | minor |
+| `fix` and `perf` | patch | patch |
+| Only `docs`, `ci`, `build`, `test`, `refactor` and `chore` | no release is necessary | the same |
+
+Before v1.0.0, a minor number shows a breaking change. A patch number shows everything else.
+Some changes break a script or an alert, and their type has no `!`. The effect decides, not the type.
+
+## A pre-release
+
+A pre-release has a part after the version, for example `v0.2.0-rc.1`.
+Use it to rehearse a release. It goes through all the same jobs.
+GitHub marks it as a pre-release, and it does not become the latest release.
+
+The packages write a pre-release with a tilde: `0.2.0~rc.1`.
+APT and DNF sort a version with a tilde before the version without it.
+So `0.2.0~rc.1` is older than `0.2.0`, and an upgrade to `0.2.0` works.
+
+## A bad release
+
+You cannot change or remove a release. A bad release gets a new patch release.
+For a Go module, the new release also has a `retract` line in `go.mod`.
+[](rb:fix-a-bad-release) has the steps.
+
+## The channel testing
+
+The APT and the DNF repository have one channel: `testing`. Each release goes into it, a pre-release too.
+The name says what to expect. The components are young, and each release has a version number below 1.0.0.
+
+Later, a channel `stable` can come. It takes the same package files from `testing`, with no new build.
+A user then changes one line of the source file.
+
+The repositories hold the 3 newest releases of each component.
+The packages of an older release stay in its release `pkg/<component>/<version>` of the site repository.
+[](howto:install-packages) shows how to install.

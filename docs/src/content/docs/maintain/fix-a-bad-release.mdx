@@ -1,0 +1,58 @@
+---
+title: Fix a bad release
+description: What to do when a published release has a defect. Why a release cannot change, and how a new patch release replaces it.
+type: runbook
+xref: { cat: rb, id: fix-a-bad-release }
+sidebar:
+  order: 2
+---
+
+import Callout from '@platform-kit/docs/components/Callout.astro';
+
+A published release is immutable. Nobody can change its files or move its tag. The Go module proxy keeps the tag for ever.
+So a bad release gets a new patch release.
+
+## Symptoms
+
+- The program has a defect or a vulnerability that the release did not have to ship.
+- The notes are wrong, or they miss a step that users must do.
+- A daily VEX check opened an issue. A vulnerability affects the program.
+- A package of the site does not install.
+
+## Steps
+
+1. Decide what is wrong. Name the release, the component and the change that causes it.
+2. Fix the cause on `main` in a normal pull request. Add a test that fails without the fix.
+3. Ask the agent for a patch release, for example "Release pk-lab". The notes say what was wrong and what to do.
+   A vulnerability gets a section "Security".
+4. Merge the notes and approve the release as usual: [](howto:make-a-release).
+5. For a Go module, add a `retract` line for the bad version to `go.mod`, with a comment that names the reason.
+   Put it in the same change as the fix, so that the patch release has it.
+
+   ```go
+   retract v0.1.0 // security: the output of a BMC reaches the terminal unescaped
+   ```
+
+6. Check that the new release has packages: [](howto:follow-the-releases).
+
+<Callout type="caution">
+Do not delete a release, a tag or a package to hide a defect. Nobody can do it, and a gap in the history is worse than a fix.
+</Callout>
+
+## What happens to the bad release
+
+- Its files stay on GitHub, and its page stays on the site.
+- The repositories hold the 3 newest releases of each component. The patch release is the newest, so `apt upgrade` and `dnf upgrade` install it.
+- The bad release leaves the repositories when three newer releases replace it. Its packages stay in its release `pkg/<component>/<version>` of the site repository.
+- The VEX file of the component keeps its history. A fixed vulnerability shows as fixed in the new version.
+
+## A defect only in the packages
+
+A package never changes after its first build. If the defect is in the packaging files of the site and not in the component, fix the files in the site repository.
+Then make a new patch release of the component, so that the site builds new packages.
+
+## Check the result
+
+- The release page of the new version shows the notes and the packages.
+- `apt list -a <name>` or `dnf list --showduplicates <name>` shows the new version.
+- The issue of the daily check, if there was one, names the new version as the fix.

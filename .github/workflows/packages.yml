@@ -449,8 +449,15 @@ jobs:
         with:
           install_args: node
           cache: false
+      # The pages show the fingerprint of the public key. Without the key file
+      # (the owner did not publish it yet), they say so.
       - name: Build the docs
-        run: mise run docs:build
+        run: |
+          if [ -f packaging/keys/platform-kit.asc ]; then
+            PK_KEY_FINGERPRINT=$(gpg --batch --show-keys --with-colons packaging/keys/platform-kit.asc | awk -F: '$1 == "fpr" { print $10; exit }')
+            export PK_KEY_FINGERPRINT
+          fi
+          mise run docs:build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: docs

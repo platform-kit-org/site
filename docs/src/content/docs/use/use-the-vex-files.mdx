@@ -1,0 +1,63 @@
+---
+title: Use the VEX files
+description: What the VEX file of a release and the VEX file of a component tell, how the site keeps them, and how to give one to a scanner.
+type: howto
+xref: { cat: howto, id: use-the-vex-files }
+sidebar:
+  order: 3
+---
+
+import Callout from '@platform-kit/docs/components/Callout.astro';
+
+A scanner that reads the SBOM of a program reports each known vulnerability of each Go module in it.
+Most of these reports do not affect the program, because the program never calls the vulnerable code.
+A VEX file (Vulnerability Exploitability eXchange) says which reports apply. platform-kit uses the OpenVEX format.
+
+## Two kinds of VEX file
+
+| File | Where | What it tells | Changes |
+| --- | --- | --- | --- |
+| `<component>_<version>.openvex.json` | In the release | The state on the day of the release. | Never. The release is immutable. |
+| `<component>.openvex.json` | [platform-kit.org/vex](https://platform-kit.org/vex/) | The state of each published version, with its history. | When a state changes. |
+
+New vulnerabilities become known after a release. So the site checks each published release every day.
+The file in the release stays as a record of the release day.
+
+## How the daily check works
+
+The check has fixed steps. No language model takes part.
+
+1. The workflow `packages` runs `govulncheck -mode binary` on the amd64 program of the newest releases of each component. The check uses the vulnerability database of that day. It reads the symbols in the program, so it finds only code that the program contains.
+2. A small program of the site merges the result into the VEX file of the component. See [](ref:packages-workflow), job `vex`.
+3. The merge only adds. When a state changes, it adds a new statement and keeps the old one. So the file is the history, for example "not affected since 18 December, affected since 3 February".
+4. Each change gives the document a new version number and a new time. The package subkey signs the file. The signature is the file with the extension `.asc`.
+5. The file lives on the branch `vex` of the site repository, and only this job writes the branch. A ruleset refuses a force push and a delete, so the history stays complete.
+
+A new state "affected" opens an issue in the site repository. The issue names the release, the vulnerability and the module.
+The owner then starts a patch release. Its notes have a section "Security".
+
+## Statements by a person
+
+A component can add a statement that the tool cannot know, for example "not affected: no user controls this input".
+It puts the statement in `vex/statements.openvex.json` of its repository. The pull request of the statement gives the reason.
+Each statement needs an `@id`. The site merges the file into the VEX file of the component.
+
+## Give a VEX file to a scanner
+
+```sh
+curl -fsSLO https://platform-kit.org/vex/pk-metal.openvex.json
+trivy image --vex pk-metal.openvex.json ghcr.io/platform-kit-org/pk-metal:v0.2.0
+grype ghcr.io/platform-kit-org/pk-metal:v0.2.0 --vex pk-metal.openvex.json
+```
+
+A scanner without the file reports each vulnerability of each module in the SBOM.
+With the file, it hides the vulnerabilities that do not affect the program, and it keeps the ones that do.
+
+<Callout type="note">
+Check the signature before you trust the file: download `pk-metal.openvex.json.asc` and run `gpg --verify` as in [](howto:verify-a-release).
+</Callout>
+
+## What you do not get
+
+The VEX file does not tell you to upgrade. It gives facts. You decide.
+The file is not in the APT or DNF repository, because apt and dnf do not read VEX.

@@ -7,3 +7,10 @@ BMCs
 syft
 govulncheck
 Sigstore
+Exploitability
+eXchange
+iproute
+(APT|apt)
+(DNF|dnf)
+(RPM|rpm)
+(RPMs|rpms)

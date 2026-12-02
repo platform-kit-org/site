@@ -1,0 +1,101 @@
+---
+title: Renew a subkey
+description: Extend the expiry of the package subkey and of the release subkey before the 2 years end, and publish the key again.
+type: runbook
+xref: { cat: rb, id: renew-a-subkey }
+sidebar:
+  order: 3
+---
+
+import Callout from '@platform-kit/docs/components/Callout.astro';
+
+Each signing subkey expires after 2 years. A workflow cannot sign with an expired subkey.
+So extend each subkey before its date. [](ref:keys) lists the dates.
+
+You need the primary key. It stays offline: on a hardware token, or in an encrypted copy in two places.
+The primary key and its fingerprint do not change. Users keep the same fingerprint.
+
+## When to do it
+
+- Three months before the expiry date.
+- Do it at once when a workflow fails with "key expired".
+
+## Steps
+
+1. Open a temporary keyring and import the primary key.
+
+   ```sh
+   export GNUPGHOME=$(mktemp -d)
+   gpg --import platform-kit-primary.asc
+   gpg --list-keys --with-subkey-fingerprints
+   ```
+
+   Write down the fingerprint of the primary key, `<primary>`, and of each subkey.
+
+2. Extend the first subkey for 2 years. Do the same for the second subkey.
+
+   ```sh
+   gpg --edit-key <primary>
+   gpg> key 1
+   gpg> expire
+   gpg> 2y
+   gpg> key 1
+   gpg> key 2
+   gpg> expire
+   gpg> 2y
+   gpg> save
+   ```
+
+   The command `key 1` selects a subkey. A second `key 1` clears the selection.
+
+3. Check the new dates.
+
+   ```sh
+   gpg --list-keys --with-subkey-fingerprints
+   ```
+
+4. Export the public key.
+
+   ```sh
+   gpg --armor --export <primary> > platform-kit.asc
+   ```
+
+5. Put the file at `packaging/keys/platform-kit.asc` in the site repository, in a pull request. Merge it.
+6. Export each secret subkey. The `!` after the fingerprint exports that subkey only.
+
+   ```sh
+   gpg --armor --export-secret-subkeys '<package subkey>!' > package-subkey.asc
+   gpg --armor --export-secret-subkeys '<release subkey>!' > release-subkey.asc
+   ```
+
+7. Replace the secrets. The extension changes the public part of each subkey, so the old secret has the old date.
+
+   ```sh
+   gh secret set PK_PACKAGES_SIGNING_KEY --env github-pages -R platform-kit-org/site < package-subkey.asc
+   for repo in kit lab metal; do
+     gh secret set PK_RELEASE_SIGNING_KEY --env release -R "platform-kit-org/$repo" < release-subkey.asc
+   done
+   ```
+
+8. Delete the exported files and the temporary keyring.
+
+   ```sh
+   shred -u package-subkey.asc release-subkey.asc
+   rm -rf "$GNUPGHOME"; unset GNUPGHOME
+   ```
+
+9. Start the workflow `packages` of the site and read the result.
+
+   ```sh
+   gh workflow run packages.yml -R platform-kit-org/site
+   ```
+
+## Check the result
+
+- The job `build` signs the repositories with no error, and the install tests pass.
+- `curl -fsSL https://platform-kit.org/packages/platform-kit.asc | gpg --show-keys` shows the new expiry dates.
+- The next release of a component signs its checksums, and [](howto:verify-a-release) passes.
+
+<Callout type="note">
+A client that kept the old key file does not know the new dates. After the old date, its checks fail. Tell users to get the key file again, as in [](howto:install-packages).
+</Callout>

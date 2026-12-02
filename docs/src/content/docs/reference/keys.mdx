@@ -1,0 +1,66 @@
+---
+title: The keys
+description: The keys and the credentials of platform-kit, the fingerprint of the project key, where each secret lives, when it expires, and what to do when it leaks.
+type: reference
+xref: { cat: ref, id: keys }
+sidebar:
+  order: 3
+---
+
+import Fingerprint from '../../../components/Fingerprint.astro';
+
+platform-kit has one OpenPGP key, "platform-kit". The primary key stays offline.
+Two signing subkeys do the work. If one subkey leaks, you revoke only that one. Users import one public key.
+
+## The fingerprint
+
+The fingerprint of the primary key:
+
+<Fingerprint />
+
+The public key is at [platform-kit.org/packages/platform-kit.asc](https://platform-kit.org/packages/platform-kit.asc).
+Compare the fingerprint of the file with this one before you trust the file.
+The same fingerprint is on [platform-kit.org/packages](https://platform-kit.org/packages/) and in `SECURITY.md` of each repository.
+
+## The secrets
+
+| Secret | Where it lives | What it can do |
+| --- | --- | --- |
+| Primary key | Offline with the owner: a hardware token or an encrypted copy in two places. | Makes, extends and revokes subkeys. |
+| Package subkey, RSA 4096, 2 years | Site repository, environment `github-pages`. Runs of `main` only. | Signs the RPMs, the repository metadata, `SHA256SUMS` and the VEX files. |
+| Release subkey, RSA 4096, 2 years | Environment `release` of each repository with releases. After the approval of the owner only. | Signs `checksums.txt` of a release. |
+| GitHub App | Installed on the site repository only. Its client ID and key are organization secrets. | Starts workflows of the site (`actions: write`). |
+| Sigstore | No stored key. Each run gets a short-lived certificate. | Signs the attestations of that run. |
+
+The names of the secrets and of the variables are in the settings of each environment.
+
+## What each signature covers
+
+| Signature | Made by | Checked by |
+| --- | --- | --- |
+| `checksums.txt.asc` | The release subkey | You, and the job `verify` of the site |
+| `provenance.sigstore.json`, `sbom.sigstore.json` | Sigstore, with the identity of the release workflow | `gh attestation verify` |
+| RPM files, `repomd.xml.asc` | The package subkey | `rpm`, `dnf` |
+| `InRelease`, `Release.gpg` | The package subkey | `apt` |
+| `SHA256SUMS.asc` of a site release | The package subkey | You, and the install tests |
+| `<name>.openvex.json.asc` | The package subkey | You |
+
+## The rules for the key
+
+- Debian 13 checks signatures with `sqv`. Since 1 February 2026 it refuses a key with a SHA-1 self-signature. Make the key with a current GnuPG or Sequoia. The install test on `debian:latest` finds a bad key.
+- RPM 6.0 refuses an unsigned package by default. The site signs each RPM from the first release.
+- RSA 4096 works with apt, with rpm on Fedora and with rpm on RHEL clones.
+
+## Expiry and revocation
+
+Each subkey expires after 2 years. Extend it before the date with the primary key, and publish the public key again.
+[](rb:renew-a-subkey) has the steps.
+
+If a subkey leaks, revoke it, make a new subkey, publish the key and sign the repositories again.
+[](rb:revoke-a-subkey) has the steps.
+
+The dates of the subkeys:
+
+```sh
+curl -fsSL https://platform-kit.org/packages/platform-kit.asc | gpg --show-keys --with-subkey-fingerprints
+```

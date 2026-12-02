@@ -1,0 +1,150 @@
+---
+title: Verify a release
+description: Check the files of a release of platform-kit. The OpenPGP signature of the checksums, the checksums, the provenance, the release attestation, the image and the packages.
+type: howto
+xref: { cat: howto, id: verify-a-release }
+sidebar:
+  order: 2
+---
+
+import Callout from '@platform-kit/docs/components/Callout.astro';
+import Fingerprint from '../../../components/Fingerprint.astro';
+
+A release has two roots of trust. Sigstore and GitHub vouch for the files on GitHub.
+The project key signs the checksums of the same files, and it signs the packages.
+You can check each root on its own. The checks below use pk-lab v0.1.0 as an example.
+Replace the name, the version and the repository for another release.
+
+## Before you start
+
+- You have `gh` (the GitHub CLI) and `gpg`.
+- You ran `gh auth login`. The attestation checks need it.
+
+## Download the files
+
+```sh
+gh release download v0.1.0 -R platform-kit-org/lab \
+  -p 'pk-lab_0.1.0_linux_amd64.tar.gz' -p '*checksums.txt*' -p '*release.json'
+```
+
+## Check the signature of the checksums
+
+1. Import the public key of the project.
+
+   ```sh
+   curl -fsSL https://platform-kit.org/packages/platform-kit.asc | gpg --import
+   ```
+
+2. Compare the fingerprint of the key with this one.
+
+   <Fingerprint />
+
+   ```sh
+   gpg --fingerprint
+   ```
+
+3. Check the signature. The release subkey made it.
+
+   ```sh
+   gpg --verify pk-lab_0.1.0_checksums.txt.asc pk-lab_0.1.0_checksums.txt
+   ```
+
+   The output must say `Good signature`. The subkey that signed must be a subkey of the project key.
+
+## Check the files against the checksums
+
+```sh
+sha256sum -c --ignore-missing pk-lab_0.1.0_checksums.txt
+```
+
+Each file that you downloaded must print `OK`.
+
+## Check the provenance
+
+The provenance says which commit and which workflow made the file. Check that the release workflow of kit signed it.
+
+```sh
+gh attestation verify pk-lab_0.1.0_linux_amd64.tar.gz -R platform-kit-org/lab \
+  --signer-workflow platform-kit-org/kit/.github/workflows/release.yml
+```
+
+The provenance is also a file of the release, `pk-lab_0.1.0_provenance.sigstore.json`. It covers all files of `checksums.txt`.
+You can check a file offline with it:
+
+```sh
+gh attestation verify pk-lab_0.1.0_linux_amd64.tar.gz --bundle pk-lab_0.1.0_provenance.sigstore.json \
+  -R platform-kit-org/lab --signer-workflow platform-kit-org/kit/.github/workflows/release.yml
+```
+
+## Check the release itself
+
+```sh
+gh release verify v0.1.0 -R platform-kit-org/lab
+```
+
+The command checks that the release is immutable and that its release attestation is valid.
+Nobody can have changed the tag or a file since the publication.
+
+## Check the SBOM
+
+Each archive has an SBOM in SPDX and in CycloneDX. The file `pk-lab_0.1.0_sbom.sigstore.json` has a signed attestation for each archive.
+The SBOM lists the Go modules, the Go toolchain and the licenses.
+
+## Check an image
+
+The image of pk-metal has its provenance and its SBOM attestation in the registry, next to the image.
+
+```sh
+gh attestation verify oci://ghcr.io/platform-kit-org/pk-metal:v0.2.0 \
+  -R platform-kit-org/metal \
+  --signer-workflow platform-kit-org/kit/.github/workflows/release.yml
+```
+
+An admission policy in a cluster can use the same attestation to refuse an image that the release workflow did not build.
+
+## Check a package
+
+The project key signs the repositories. APT checks `InRelease` against the key in `Signed-By`.
+DNF checks the signature of each RPM and of `repomd.xml`. You do nothing more.
+
+To check a package file by hand:
+
+1. Get the release `pkg/<component>/<version>` of the site repository. It has the packages, `SHA256SUMS` and `SHA256SUMS.asc`.
+
+   ```sh
+   gh release download pkg/pk-lab/v0.1.0 -R platform-kit-org/site
+   ```
+
+2. Check the signature of `SHA256SUMS`. The package subkey made it.
+
+   ```sh
+   gpg --verify SHA256SUMS.asc SHA256SUMS
+   ```
+
+3. Check the files.
+
+   ```sh
+   sha256sum -c --ignore-missing SHA256SUMS
+   ```
+
+4. For an RPM, check its own signature too.
+
+   ```sh
+   sudo rpm --import https://platform-kit.org/packages/platform-kit.asc
+   rpm --checksig pk-lab-0.1.0-1.*.x86_64.rpm
+   ```
+
+A deb file has no signature of its own. The signature of the repository and `SHA256SUMS.asc` cover it.
+
+## What a failed check means
+
+<Callout type="warning">
+Do not use a file when a check fails. Do not try another file from the same place. Report the failure at the repository of the component.
+</Callout>
+
+- `Good signature` is missing: the file or the key is not the one of the project.
+- `FAILED` in `sha256sum`: the file differs from the file of the release. Download it again once.
+- `gh attestation verify` fails: the file was not built by the release workflow of kit.
+- `gh release verify` fails: the release is not immutable, or someone changed it. The release workflow does not publish such a release.
+
+The key can expire or change. [](ref:keys) tells what to do then.

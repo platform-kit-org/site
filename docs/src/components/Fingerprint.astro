@@ -1,0 +1,14 @@
+---
+// The fingerprint of the project key. The build job of the docs reads it from
+// packaging/keys/platform-kit.asc and sets PK_KEY_FINGERPRINT. Without the
+// variable (a local build, or a key that the owner did not publish yet), the
+// component says so and shows no value, so the docs never show a wrong one.
+const fingerprint = (import.meta.env.PK_KEY_FINGERPRINT ?? process.env.PK_KEY_FINGERPRINT ?? '').replace(/\s+/g, '').toUpperCase();
+const groups = fingerprint.match(/.{1,4}/g)?.join(' ');
+---
+
+{fingerprint ? (
+  <pre class="not-content"><code>{groups}</code></pre>
+) : (
+  <p><em>The key is not published yet, so this build has no fingerprint.</em></p>
+)}

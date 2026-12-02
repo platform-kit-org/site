@@ -1,0 +1,84 @@
+---
+title: How a release works
+description: The path of a release of platform-kit, from the notes pull request to the packages. Who does each step and what protects it.
+type: concept
+xref: { cat: concept, id: how-a-release-works }
+sidebar:
+  order: 2
+---
+
+import Callout from '@platform-kit/docs/components/Callout.astro';
+import Figure from '@platform-kit/docs/components/diagram/Figure.astro';
+import Zone from '@platform-kit/docs/components/diagram/Zone.astro';
+import Box from '@platform-kit/docs/components/diagram/Box.astro';
+import Edge from '@platform-kit/docs/components/diagram/Edge.astro';
+
+Each component of platform-kit makes its own releases. A release is permanent.
+The Go module proxy keeps each tag for ever, and GitHub locks the tag and the files of the release.
+So a person does two steps, and an agent does the rest.
+
+## The path
+
+<Figure
+  title="A release starts in a component and ends in the repositories of the site. A person merges the notes and approves the publication."
+  caption="The two steps of a person are the merge of the notes and the approval of the publication."
+  width={780}
+  height={250}
+  wide
+>
+  <Zone x={10} y={10} w={500} h={110} label="Component repository (for example lab)" />
+  <Zone x={10} y={135} w={760} h={105} label="Site repository (platform-kit-org/site)" />
+  <Box x={30} y={44} w={130} h={46} label="Notes" sub="pull request" variant="accent" />
+  <Box x={190} y={44} w={150} h={46} label="Release workflow" sub="from kit" />
+  <Box x={370} y={44} w={125} h={46} label="GitHub release" sub="immutable" />
+  <Edge points={[[160, 67], [190, 67]]} label="merge" at={[175, 38]} />
+  <Edge points={[[340, 67], [370, 67]]} label="approve" at={[355, 38]} />
+  <Edge points={[[432, 90], [432, 160]]} variant="accent" label="hint" at={[450, 130]} anchor="start" />
+  <Box x={370} y={160} w={125} h={46} label="Verify" sub="checks all again" />
+  <Box x={525} y={160} w={110} h={46} label="Packages" sub="build, sign, test" />
+  <Box x={655} y={160} w={100} h={46} label="Pages" sub="APT, DNF, docs" />
+  <Edge points={[[495, 183], [525, 183]]} />
+  <Edge points={[[635, 183], [655, 183]]} />
+</Figure>
+
+## The steps
+
+| Step | What happens | Who |
+| --- | --- | --- |
+| 1 | You ask for a release, for example "release pk-lab". | You |
+| 2 | The agent reads the pull requests since the last tag, and the changes of the contract surfaces. | Agent |
+| 3 | It sorts them, proposes the version, and writes the notes file. | Agent |
+| 4 | It opens a pull request with the notes file. The text of the pull request gives the source of each line. | Agent |
+| 5 | You read the notes, change them if you want, and merge the pull request. The merge accepts the text and the version. | You |
+| 6 | The agent starts the release workflow with the version. | Agent |
+| 7 | The workflow builds the files and the evidence, and it makes a draft release. | Workflow |
+| 8 | You read the draft release and approve the job "approve and publish". | You |
+| 9 | The workflow signs the checksums and publishes the release. GitHub makes the tag. | Workflow |
+| 10 | The workflow starts the workflow `packages` of the site with the component and the version. | Workflow |
+| 11 | The site verifies the release, builds the packages, and deploys the pages and the repositories. | Site |
+
+[](howto:make-a-release) has the commands.
+
+<Callout type="caution">
+Never create a tag by hand, and never publish a release by hand. Only the workflow makes a tag. A wrong release gets a new patch release.
+</Callout>
+
+## What protects a release
+
+- **One workflow.** Each component calls the same reusable workflow of kit, at the commit in its `kit.ref`. The jobs are in [](ref:release-workflow).
+- **Small permissions.** Each job gets only the permissions that it needs. Only the job "approve and publish" has the release subkey.
+- **An approval.** The job waits for you, and you approve the draft that you read.
+- **Immutable releases.** After the publication, nobody can change the files or move the tag.
+- **Evidence.** The release has SBOMs, a SLSA provenance, an OpenVEX file and a signature of the checksums. [](howto:verify-a-release) shows how to check them.
+- **No trust in the hint.** The site checks the release again before it builds a package. [](ref:packages-workflow) lists the jobs.
+
+## What a release holds
+
+A component with programs makes archives for Linux on amd64 and arm64.
+Each archive has the program, the man pages, the shell completions and the notes.
+The release also has the source archive, with all Go modules in `vendor/`. The site builds the packages from it.
+The component pk-metal also makes an image in GHCR.
+A component with no programs, for example kit, has notes only.
+
+The full list of the files and their formats is on the site of kit:
+[The release files](https://kit.platform-kit.org/reference/release-files/).

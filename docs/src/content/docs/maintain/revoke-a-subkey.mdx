@@ -1,0 +1,91 @@
+---
+title: Revoke a subkey
+description: What to do when a signing subkey leaks. Revoke it, make a new subkey, publish the key and sign again.
+type: runbook
+xref: { cat: rb, id: revoke-a-subkey }
+sidebar:
+  order: 4
+---
+
+import Callout from '@platform-kit/docs/components/Callout.astro';
+
+Use this runbook when a secret subkey could be in other hands. The cause can be a leaked secret, a workflow that you do not trust, or a lost backup.
+Revoke only the subkey that leaked. The other subkey and the primary key stay.
+
+## Symptoms
+
+- A secret of an environment was in a log, or in a pull request.
+- A workflow change that nobody wanted ran in an environment with the key.
+- A signature of the key appears on a file that the project did not make.
+
+## Steps
+
+1. Stop the use of the key. Reject each waiting approval of the environment `release`. Remove the secret of the subkey from its environment.
+
+   ```sh
+   gh secret delete PK_PACKAGES_SIGNING_KEY --env github-pages -R platform-kit-org/site
+   ```
+
+   Use `PK_RELEASE_SIGNING_KEY` and `--env release` for the release subkey, in each repository.
+
+2. Open a temporary keyring with the primary key, as in [](rb:renew-a-subkey).
+3. Revoke the subkey. Choose the reason `Key has been compromised`.
+
+   ```sh
+   gpg --edit-key <primary>
+   gpg> key 1
+   gpg> revkey
+   gpg> save
+   ```
+
+4. Make a new subkey of the same kind: RSA, 4096 bits, only for signing, with an expiry of 2 years.
+
+   ```sh
+   gpg --edit-key <primary>
+   gpg> addkey
+   gpg> save
+   ```
+
+   Choose "RSA (sign only)", `4096` and `2y`.
+
+5. Export the public key, and publish it in a pull request to the site repository at `packaging/keys/platform-kit.asc`.
+
+   ```sh
+   gpg --armor --export <primary> > platform-kit.asc
+   ```
+
+6. Export the new secret subkey and put it in the environment. Set the new fingerprint of the subkey in the variable.
+
+   ```sh
+   gpg --armor --export-secret-subkeys '<new subkey>!' > new-subkey.asc
+   gh secret set PK_PACKAGES_SIGNING_KEY --env github-pages -R platform-kit-org/site < new-subkey.asc
+   gh variable set PK_PACKAGES_SIGNING_FINGERPRINT --env github-pages -R platform-kit-org/site --body '<new subkey>'
+   shred -u new-subkey.asc
+   ```
+
+   For the release subkey, the variable is `PK_RELEASE_SIGNING_FINGERPRINT`. Set it in each environment `release`, and in the site repository too.
+
+7. Find the cause of the leak and close it. Read the runs of the workflows that had the key.
+8. Start the workflow `packages` of the site. The job `build` signs the repositories again with the new subkey.
+
+   ```sh
+   gh workflow run packages.yml -R platform-kit-org/site
+   ```
+
+9. Tell users. Write what happened, from which date the old subkey is not safe, and how to get the new key.
+
+## What the revocation does not fix
+
+- A file that the old subkey signed before the revocation stays signed with it. A client that has the new key sees the revocation and refuses the signature.
+- The checksums of earlier releases have signatures of the old release subkey. Use the provenance and `gh release verify` to check them. They come from the other root of trust. See [](howto:verify-a-release).
+- The RPMs in earlier releases of the site have signatures of the old package subkey. A new patch release of a component gives new packages with the new subkey.
+
+<Callout type="warning">
+If the primary key leaks, revoke the whole key and make a new project key. Then each user must trust a new fingerprint. Tell users in each place that names the fingerprint.
+</Callout>
+
+## Check the result
+
+- `gpg --show-keys platform-kit.asc` shows the old subkey as revoked and the new subkey as valid.
+- The job `build` signs the repositories, and the install tests pass with the new key.
+- The next release of a component has a good signature on its checksums.
