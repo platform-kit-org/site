@@ -91,3 +91,44 @@ func TestFetch(t *testing.T) {
 	require.NotContains(t, joined, "v0.2.0", "a draft is not read")
 	require.NoDirExists(t, filepath.Join(dir, "releases", "pk-lab", "v0.1.1"))
 }
+
+func TestPlan(t *testing.T) {
+	srv := fakeGitHub(t)
+	c := NewClient("secret")
+	c.API = srv.URL
+	sources := []Source{{Name: "pk-lab", Repository: "platform-kit-org/lab", Packages: true}, {Name: "kit", Repository: "platform-kit-org/kit"}}
+	missing, err := c.Plan(context.Background(), sources, "platform-kit-org/site", 3, 10)
+	require.NoError(t, err)
+	// v0.2.0 is a draft, v0.1.0 has packages, nightly is not a version.
+	require.Equal(t, []Missing{
+		{Component: "pk-lab", Version: "v0.1.1", Repository: "platform-kit-org/lab"},
+		{Component: "pk-lab", Version: "v0.0.1", Repository: "platform-kit-org/lab"},
+	}, missing)
+
+	missing, err = c.Plan(context.Background(), sources, "platform-kit-org/site", 1, 10)
+	require.NoError(t, err)
+	require.Equal(t, []Missing{{Component: "pk-lab", Version: "v0.1.1", Repository: "platform-kit-org/lab"}}, missing, "only the newest release")
+
+	missing, err = c.Plan(context.Background(), sources, "platform-kit-org/site", 3, 1)
+	require.NoError(t, err)
+	require.Len(t, missing, 1, "at most max releases in one run")
+}
+
+func TestHistory(t *testing.T) {
+	srv := fakeGitHub(t)
+	c := NewClient("secret")
+	c.API = srv.URL
+	var warnings []string
+	c.Warn = func(format string, args ...any) { warnings = append(warnings, fmt.Sprintf(format, args...)) }
+	dir := t.TempDir()
+	require.NoError(t, c.History(context.Background(), Source{Name: "pk-lab", Repository: "platform-kit-org/lab"}, "v0.1.1", dir))
+	entries, err := os.ReadDir(dir)
+	require.NoError(t, err)
+	var names []string
+	for _, e := range entries {
+		names = append(names, e.Name())
+	}
+	// v0.0.1 has the release.json of v0.1.0, and v0.0.0 has none.
+	require.Equal(t, []string{"v0.1.0"}, names)
+	require.Len(t, warnings, 2)
+}

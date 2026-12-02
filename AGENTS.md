@@ -20,6 +20,12 @@ the tools of the distribution in `debian:latest` or `fedora:latest`.
 `packaging/relations.yaml` maps the relations of `packaging.yaml` of a
 component to the names of each distribution.
 
+The jobs of `packages` check each release (`packaging/verify.sh`), build,
+sign (`packaging/sign.sh`), test (`packaging/test-files.sh`) and store the
+packages in an immutable release `pkg/<component>/<version>` of this
+repository, with the record `<component>_<number>_packages.json`
+(`internal/record`).
+
 ## Commands
 
 Run tasks from the repository root. `mise tasks` lists them.
@@ -31,6 +37,7 @@ Run tasks from the repository root. `mise tasks` lists them.
 | `mise run fetch`, then `mise run pages` | To see the site with the releases of today: it writes `data/` and `_site/`. |
 | `mise run lint` | Before each commit: the common files, golangci-lint, shellcheck, the workflow lint, govulncheck. |
 | `go test ./internal/packaging -update` | After a change to `packaging/<name>/` or to `internal/packaging`. It writes the golden files of the package source again. Read the diff. |
+| `go test ./internal/record -update` | After a change to `internal/record/notes.md.tmpl`. It writes the golden text of the release of the site again. |
 | `mise run package -- deb\|rpm <release.json> <source archive> <out>` | After a change to `packaging/`. It builds the packages in a container and runs lintian or rpmlint. Use the files of `mise run release:snapshot` of the component. |
 
 ## Rules of this repository
@@ -43,6 +50,8 @@ catches it.
 | A change of a page comes with new golden files. Read their diff. | The site shows a page that nobody read. | `TestGolden*` (`go test ./internal/site`). |
 | The release pages show the notes of a component word for word, and never its raw HTML. | A release could put a script into the site. | `TestMarkdownDropsRawHTML`. |
 | A fixture of `internal/site/testdata/data` matches the schema of kit. | The pages read a file that no release has. | `releases.Load` in `TestGoldenReleases`. |
+| Only the jobs `sign`, `build` and `vex` have the package subkey (environment `github-pages`). No job with the key builds code of a component. A pull request runs no job of `packages`. | A build of a release could read the key. | Review of `.github/workflows/packages.yml`. |
+| A file of a pre-release has "." in place of "~" in its name (`record.StorageName`). | GitHub changes the name of a release file, and the record names a file that is not there. | `packaging/store.sh` compares each stored name. |
 | A package passes lintian with the profiles of Debian and Ubuntu with no error and no warning, and rpmlint with no error. Each override (`debian/*.lintian-overrides`) and each filter (`packaging/rpmlintrc`) says why. | A package that the rules of the distribution refuse. | `packaging/deb.sh` and `packaging/rpm.sh`, in the CI job `packages (dry run)`. |
 
 <!-- kit:begin agents -->

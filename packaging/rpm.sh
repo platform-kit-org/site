@@ -66,7 +66,9 @@ find "$work/RPMS" "$work/SRPMS" -name '*.rpm' -exec cp -p {} "$work/out/" \; 2>/
 # No error. The file rpmlintrc says why each filter is there.
 log "rpmlint"
 rpmlint -r /packaging/rpmlintrc "$spec" "$work"/out/*.rpm
+binary=$(find "$work/out" -name '*.rpm' ! -name '*.src.rpm' | head -n 1)
 {
+  echo "package_version=$(rpm -qp --qf '%{VERSION}-%{RELEASE}' "$binary")"
   echo "system=$(system)"
   echo "go=$(go env GOVERSION)"
   echo "go_from=$go_from"

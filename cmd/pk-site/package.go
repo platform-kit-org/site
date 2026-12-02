@@ -167,3 +167,39 @@ func sha256File(file string) (string, error) {
 	}
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
+
+// runCheck checks release.json against the component, the version and the
+// repository that the workflow expects. packaging/verify.sh runs it.
+func runCheck(args []string, stdout io.Writer) error {
+	fs := flags("check")
+	index := fs.String("release", "", "release.json of the release")
+	component := fs.String("component", "", "the component")
+	version := fs.String("version", "", "the tag of the release")
+	repository := fs.String("repository", "", "the repository, owner/name")
+	snapshot := fs.Bool("snapshot", false, "accept release.json of a snapshot, for a test")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if err := need(map[string]string{"release": *index, "component": *component, "version": *version, "repository": *repository}); err != nil {
+		return err
+	}
+	idx, err := readIndex(*index, *snapshot)
+	if err != nil {
+		return err
+	}
+	catalog, err := site.Components()
+	if err != nil {
+		return err
+	}
+	comp, ok := catalog.Get(*component)
+	switch {
+	case !ok || !comp.Packages:
+		return fmt.Errorf("%s is not a component with packages", *component)
+	case comp.Repository != *repository:
+		return fmt.Errorf("%s is in %s, not in %s", comp.Name, comp.Repository, *repository)
+	case idx.Component != *component || idx.Version != *version || idx.Repository != *repository:
+		return fmt.Errorf("%s is of %s %s in %s, not of %s %s in %s", *index, idx.Component, idx.Version, idx.Repository, *component, *version, *repository)
+	}
+	_, err = fmt.Fprintf(stdout, "number=%s\n", idx.Number)
+	return err
+}

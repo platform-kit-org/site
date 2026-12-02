@@ -71,6 +71,7 @@ for f in *.deb *.dsc *.debian.tar.xz *.orig.tar.gz *.buildinfo *.changes; do
   [ -f "$f" ] && cp -p "$f" out/
 done
 {
+  echo "package_version=$(dpkg-parsechangelog -l "$src/debian/changelog" -S Version)"
   echo "system=$(system)"
   echo "go=$(go env GOVERSION)"
   echo "go_from=$go_from"

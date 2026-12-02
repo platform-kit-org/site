@@ -1,0 +1,37 @@
+The packages of {{.Component}} {{.Version}} for Debian, Ubuntu and Fedora. The notes of the release: {{.Page}}
+
+The workflow packages of the site wrote this release on {{date .Date}}, from the commit {{short .Site}} of the site. Run: {{.Run}}
+
+## Source
+
+- {{.Source.Archive}}, SHA-256 `{{.Source.SHA256}}`, from the commit {{short .Source.Commit}} of {{.Repository}}.
+- Provenance by {{.Verify.Workflow}}.
+- checksums.txt signed by the release subkey {{.Verify.Signature}}.
+{{- if .Verify.ReleaseAttestation}}
+- gh release verify: the release is immutable, and its attestation is valid.
+{{- end}}
+
+## Builds
+
+| Format | Version | Image | Go | Check |
+| --- | --- | --- | --- | --- |
+| deb | {{.Deb.Version}} | {{.Deb.System}} | {{.Deb.Go}} ({{.Deb.GoFrom}}) | {{.Deb.Lint}} |
+| rpm | {{.RPM.Version}} | {{.RPM.System}} | {{.RPM.Go}} ({{.RPM.GoFrom}}) | {{.RPM.Lint}} |
+
+The package subkey {{.Signing}} signed each RPM and SHA256SUMS.
+
+## Install tests
+
+| System | Architecture | Package | {{.Component}} version |
+| --- | --- | --- | --- |
+{{- range .Tests}}
+| {{.System}} | {{.Arch}} | {{.Package}} | {{.Output}} |
+{{- end}}
+
+## Files
+
+| File | Size | SHA-256 |
+| --- | --- | --- |
+{{- range .Files}}
+| {{.Name}} | {{.Size}} | `{{.SHA256}}` |
+{{- end}}
