@@ -1,0 +1,16 @@
+platform-kit
+pk-lab
+pk-metal
+pk-site
+BMC
+BMCs
+syft
+govulncheck
+Sigstore
+Exploitability
+eXchange
+iproute
+(APT|apt)
+(DNF|dnf)
+(RPM|rpm)
+(RPMs|rpms)

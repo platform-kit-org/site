@@ -1,0 +1,4 @@
+# The site builds the package from the source archive of each release of
+# pk-lab, after a check of its signature and its provenance. That archive has
+# vendor/, the archive of the tag does not. The workflow packages.yml of the
+# site finds new releases, so uscan has nothing to do.

@@ -1,0 +1,132 @@
+---
+title: The workflow packages
+description: The jobs of the workflow packages of the site, in order. What each job does, which environment it uses, and which secrets it reads.
+type: reference
+xref: { cat: ref, id: packages-workflow }
+sidebar:
+  order: 2
+---
+
+import Workflow from '../../../components/Workflow.astro';
+import WorkflowGraph from '../../../components/WorkflowGraph.astro';
+
+The workflow `packages` of the [site repository](https://github.com/platform-kit-org/site) does the work after a release.
+The last job of the release workflow starts it ([](ref:release-workflow)).
+It checks the release, builds the packages, signs and tests them, and stores them.
+Then it writes the pages, the APT and DNF repositories and these docs, and it deploys all of them to GitHub Pages.
+
+The lists on this page come from `packages.yml`. They change when the workflow changes.
+The check `mise run generate:check` fails in CI until the lists and the descriptions below agree with the file.
+
+## The order of the jobs
+
+<WorkflowGraph
+  workflow="packages-workflow"
+  title="The jobs of the workflow packages. Each arrow goes from a job to a job that needs it."
+  caption="A job with a colored box runs in the environment github-pages, which holds the package subkey."
+/>
+
+## What starts a run
+
+| Start | What the run does |
+| --- | --- |
+| A hint of a release workflow | Packages that release, then deploys the site. The hint is the event `workflow_dispatch` with a component, a version and a repository. |
+| The daily run | Finds each release that a hint missed, and checks the published programs for known vulnerabilities. |
+| The weekly run, on Monday | Tests the newest packages again in the newest images. |
+| A push to `main` | Deploys the site again, for example after a change of a page or of these docs. |
+
+One queue holds all runs. A run waits for the run before it, and no run cancels another.
+
+<Workflow workflow="packages-workflow" part="events" />
+
+<Workflow workflow="packages-workflow" part="inputs" />
+
+## The jobs
+
+<Workflow workflow="packages-workflow" part="jobs" />
+
+Three rules hold for the jobs:
+
+- Only the jobs `sign`, `vex` and `build` read the package subkey. They run in the environment `github-pages`, which takes only runs of `main`.
+- No job with the key builds code of a component. The jobs that build run before the job `sign`, in clean containers.
+- The job `docs` runs npm packages. It has no environment and no secret, so it cannot read the key.
+
+A test in the repository of the site fails when another job reads the key.
+
+## What each job does
+
+### `plan`
+
+Checks the hint. The component must be a component of the site. The repository must be the repository of that component.
+The version must be a tag.
+The site trusts nothing else in the hint.
+
+Then it lists the releases that have no packages. It reads the 3 newest releases of each component, and it takes at most 4 in one run.
+The release of the hint comes first. A weekly run sets the flag for the retest. A daily run or a hint sets the flag for the VEX check.
+
+### `verify`
+
+Runs for each release without packages. It checks the release again. It does not use the hint.
+
+- `release.json` names the component, the version and the repository.
+- The release subkey signed `checksums.txt`, and the digests match.
+- The kit workflow signed the provenance of the source archive and of `release.json`.
+- The release is immutable, and its release attestation is valid.
+
+Then it keeps `release.json`, the source archive and the notes of the older releases for the changelogs.
+
+### `package`
+
+Builds the packages for each release, each format and each architecture.
+A deb builds in a clean `debian:latest` container with `dpkg-buildpackage`, and `lintian` checks it.
+An rpm builds in a clean `fedora:latest` container with `rpmbuild`, and `rpmlint` checks it.
+The source package comes from the amd64 run.
+
+The program writes its man pages and its completions during the build. So each architecture builds on a runner of its own.
+
+### `sign`
+
+Runs in the environment `github-pages`. This job has the package subkey.
+It signs each RPM, writes `SHA256SUMS` for all files of the release, and signs that file.
+Then it checks each signature.
+
+### `test`
+
+Installs each package in `fedora:latest`, `debian:latest` and `ubuntu:26.04`, on an amd64 runner and on an arm64 runner.
+Each test checks the signature first. Then it installs the package and runs the program with `version`.
+The result goes to the page of the release.
+
+### `store`
+
+Makes the release `pkg/<component>/<version>` of the site repository.
+It holds the signed packages, the source packages, `SHA256SUMS` and its signature, the provenance of the files, and the record of the build.
+A published release never changes, so a package never changes after its first build.
+
+### `retest`
+
+Runs on Monday. It installs the newest packages of each component again, in the newest images.
+A new version of a distribution can break a package. The weekly run finds this before a user does.
+
+### `vex`
+
+Runs each day, one component at a time. It checks the amd64 program of the newest releases with `govulncheck -mode binary`.
+It merges the facts into `vex/<name>.openvex.json` on the branch `vex`. The package subkey signs the file.
+A new "affected" opens an issue in the site repository. The branch only grows. A state that changes adds a statement, and the old statement stays.
+
+### `docs`
+
+Builds these docs with the base path `/docs`. The result is an artifact for the job `build`.
+The job has no environment, because it runs npm packages.
+
+### `build`
+
+Runs in the environment `github-pages`.
+It copies the packages of the 3 newest releases of each component from the releases of the site.
+It checks each package against the signed `SHA256SUMS`.
+It writes the pages, the feeds, the APT repository and the DNF repository.
+The package subkey signs the indexes of both repositories.
+It adds the docs from the artifact and makes one artifact for GitHub Pages.
+
+### `deploy`
+
+Deploys the artifact to GitHub Pages. The pages, the repositories and these docs go live in one step.

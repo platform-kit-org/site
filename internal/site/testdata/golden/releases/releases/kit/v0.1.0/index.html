@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>kit v0.1.0 · platform-kit</title>
+  <meta name="description" content="The shared parts at a version: the Go packages, the docs system and the harness.">
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../site.css">
+  <script src="../../../releases.js" defer></script>
+</head>
+<body>
+  <header class="pk-header">
+    <a class="pk-brand" href="../../../">platform-kit</a>
+    <nav class="pk-nav" aria-label="Components">
+      <a href="https://metal.platform-kit.org/">pk-metal</a>
+      <a href="https://lab.platform-kit.org/">pk-lab</a>
+      <a href="https://kit.platform-kit.org/">kit</a>
+      <a href="https://github.com/platform-kit-org/net">pk-net</a>
+      <a href="../../../releases/" aria-current="page">releases</a>
+      <a href="../../../packages/">packages</a>
+      <a href="../../../docs/">docs</a>
+      <a class="pk-nav-org" href="https://github.com/platform-kit-org">GitHub</a>
+    </nav>
+  </header>
+  <main class="pk-main">
+    <p class="pk-crumbs"><a href="../../">releases</a> / <a href="../">kit</a> / v0.1.0</p>
+    <p class="pk-kicker">kit · 14 December 2026</p>
+    <h1>kit v0.1.0</h1>
+    <p class="pk-tagline">The shared parts at a version: the Go packages, the docs system and the harness.</p>
+    <p class="pk-badges"> <span class="pk-badge">first release</span></p>
+    <h2>Install</h2>
+    <div class="pk-tabs" data-tabs>
+      <div class="pk-tablist" role="tablist" aria-label="Ways to install" hidden>
+        <button type="button" role="tab" id="tab-go" aria-controls="panel-go" aria-selected="true" tabindex="0">Go module</button>
+      </div>
+      <section class="pk-tabpanel" id="panel-go" role="tabpanel" aria-labelledby="tab-go" tabindex="0">
+        <h3 class="pk-tabtitle">Go module</h3>
+        <pre><code>go get github.com/platform-kit-org/kit@v0.1.0</code></pre>
+      </section>
+    </div>
+    <h2 id="notes">Release notes</h2>
+    <p class="pk-note">The same text as on GitHub and in the docs.</p>
+    <div class="pk-prose pk-notes">
+<p>kit v0.1.0 is the first version of the shared parts of platform-kit.</p>
+<h3>What you get</h3>
+<ul>
+<li>The Go packages <code>bmc</code>, <code>poll</code> and <code>testpki</code>.</li>
+<li>The docs system and the harness.</li>
+</ul>
+<p>All changes: <a href="https://github.com/platform-kit-org/kit/commits/v0.1.0">v0.1.0</a></p>
+
+    </div>
+    <h2>Files on GitHub</h2>
+    <table class="pk-table pk-files">
+      <thead><tr><th scope="col">File</th><th scope="col">What it is</th><th scope="col">Size</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://github.com/platform-kit-org/kit/releases/download/v0.1.0/kit_0.1.0_checksums.txt">kit_0.1.0_checksums.txt</a><br><a href="https://github.com/platform-kit-org/kit/releases/download/v0.1.0/kit_0.1.0_checksums.txt.asc">kit_0.1.0_checksums.txt.asc</a></td><td>SHA-256 of each file, OpenPGP signature</td><td></td></tr>
+        <tr><td><a href="https://github.com/platform-kit-org/kit/releases/download/v0.1.0/kit_0.1.0_provenance.sigstore.json">kit_0.1.0_provenance.sigstore.json</a></td><td>SLSA v1 provenance of all files</td><td></td></tr>
+        <tr><td><a href="https://github.com/platform-kit-org/kit/releases/download/v0.1.0/kit_0.1.0_release.json">kit_0.1.0_release.json</a></td><td>The index of this release, for tools</td><td></td></tr>
+      </tbody>
+    </table>
+    <h2 id="verify">Verify a download</h2>
+    <pre><code>curl -fsSL https://platform-kit.org/packages/platform-kit.asc | gpg --import
+gpg --verify kit_0.1.0_checksums.txt.asc kit_0.1.0_checksums.txt
+sha256sum -c --ignore-missing kit_0.1.0_checksums.txt
+gh attestation verify kit_0.1.0_release.json -R platform-kit-org/kit \
+  --signer-workflow platform-kit-org/kit/.github/workflows/release.yml
+gh release verify v0.1.0 -R platform-kit-org/kit</code></pre>
+    <h2>Built from</h2>
+    <dl class="pk-facts">
+      <dt>Source</dt><dd><a href="https://github.com/platform-kit-org/kit/commit/558c282bf0ea18d53ae265bdd63ba5bd8ffd08f8">platform-kit-org/kit 558c282</a></dd>
+      <dt>kit</dt><dd><a href="https://github.com/platform-kit-org/kit/commit/3f2a9c1b8e4d5f60718293a4b5c6d7e8f9012345">3f2a9c1</a></dd>
+    </dl>
+    <p class="pk-links"><a href="https://github.com/platform-kit-org/kit/releases/tag/v0.1.0">GitHub release</a> <a href="https://kit.platform-kit.org/project/releases/v0.1.0/">Docs page</a> <a href="../">All releases of kit</a> <a href="../feed.xml">Atom feed</a></p>
+  </main>
+  <footer class="pk-footer">
+    <nav class="pk-legal" aria-label="Legal">
+      <a href="../../../legal-notice/">Legal notice</a>
+      <a href="../../../privacy/">Privacy policy</a>
+    </nav>
+  </footer>
+</body>
+</html>

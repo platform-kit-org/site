@@ -1,0 +1,6 @@
+# The program is a static PIE (CGO_ENABLED=0, -buildmode=pie): an ELF file of
+# type DYN with no NEEDED entry. It needs no shared library.
+pk-metal: shared-library-lacks-prerequisites [usr/bin/pk-metal]
+# The site publishes the package in its own repository, not in the archive of
+# Debian. The first version closes no bug of Debian.
+pk-metal: initial-upload-closes-no-bugs *

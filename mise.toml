@@ -1,0 +1,56 @@
+# Tasks of the apex site. `mise install` puts every CLI on $PATH at a known
+# version; `mise run <task>` (or `mise tasks` for the list) runs a task.
+# https://mise.jdx.dev
+#
+# The tools and the tasks that each repository of platform-kit has are in
+# .config/mise/conf.d/. They come from platform-kit-org/kit
+# (mise run kit:sync). This file has only what the site adds. A tool or a task
+# of the same name here replaces the common one.
+
+[env]
+# The docs are served at https://platform-kit.org/docs/. The docs system takes
+# the path from this variable (docs/site.yaml has the address of the host).
+PK_DOCS_BASE = "/docs"
+
+[tasks.build]
+description = "Build pk-site, the program that writes the site, into bin/"
+run = 'CGO_ENABLED=0 go build -trimpath -o bin/ ./cmd/pk-site'
+
+[tasks.test]
+description = "Unit tests, with the golden files of the pages (go test ./internal/site -update writes them again)"
+run = "go test ./..."
+
+[tasks.pages]
+description = "Write the site into _site/: the pages and the files of public/, with the releases of the data folder data/ when it is there"
+run = "go run ./cmd/pk-site pages --out _site --static public $([ -d data ] && echo --data data)"
+
+[tasks.site]
+description = "Write the whole site into _site/: the pages and the docs below /docs/"
+depends = ["pages", "docs:build"]
+run = "rm -rf _site/docs && cp -r docs/dist _site/docs"
+
+[tasks.generate]
+description = "Write the job lists of the docs from the workflow files: packages.yml here and release.yml of kit at kit.ref (docs/src/data/generated)"
+run = "go run ./cmd/pk-site workflows"
+
+[tasks."generate:check"]
+description = "Fail when the job lists of the docs are old, or a page does not describe each job of its workflow"
+run = "go run ./cmd/pk-site workflows --check"
+
+[tasks.fetch]
+description = "Read the releases of the components from GitHub into data/ (GH_TOKEN, or no token for the public API)"
+run = "go run ./cmd/pk-site fetch --out data"
+
+[tasks.lint]
+description = "The common files and the structure, golangci-lint, shellcheck, the workflow lint and the known vulnerabilities: the steps of the CI lint job"
+depends = ["kit:check", "lint:go", "lint:shell", "lint:actions", "lint:vuln"]
+
+[tasks.package]
+description = "Build the packages of one release in containers, with lintian or rpmlint: mise run package -- deb|rpm <release.json> <source archive> <out> [full|binary]"
+depends = ["build"]
+run = "packaging/build.sh"
+
+[tasks."package:dryrun"]
+description = "A dry run of the packages of one release with a throwaway key: build, sign, install tests, repositories: mise run package:dryrun -- <dist> <name> <out>"
+depends = ["build"]
+run = "packaging/dryrun.sh"

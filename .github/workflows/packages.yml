@@ -1,0 +1,547 @@
+# The site of platform-kit: the pages, the release pages, the feeds and the
+# packages. The program pk-site reads the releases of the components from
+# GitHub. For each release without packages, the jobs check the release,
+# build the .deb and .rpm packages, sign them, test them and store them in a
+# release pkg/<component>/<version> of this repository. Then the site and the
+# APT and DNF repositories are written and deployed to GitHub Pages from the
+# main branch.
+#
+# Each day, the job vex checks the programs of the newest releases with
+# govulncheck and keeps the result on the branch vex (see packaging/vex.sh).
+#
+# What starts a run:
+#   workflow_dispatch  the hint of the release workflow of kit, with the
+#                      inputs component, version and repository; or a person
+#   schedule           each day: it finds each release that a hint missed.
+#                      Each Monday also: it tests the newest packages again.
+#   push               a change on main
+#
+# The site trusts nothing in the hint: pk-site checks that it names a
+# component of the site, and the jobs read each release from GitHub. Only
+# the jobs sign and build have the package subkey, and they build no code of
+# a component. Actions are
+# pinned to a commit; the tag is in the comment next to it.
+name: packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      component:
+        description: The component of a new release, for example pk-lab. Empty means all.
+        type: string
+        default: ""
+      version:
+        description: The tag of the release, for example v0.1.0.
+        type: string
+        default: ""
+      repository:
+        description: The repository of the release, owner/name.
+        type: string
+        default: ""
+  schedule:
+    - cron: "23 4 * * *"
+    - cron: "41 5 * * 1"
+  push:
+    branches: [main]
+
+permissions: {}
+
+# One queue for all runs that deploy. A run waits for the run before it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      releases: ${{ steps.plan.outputs.releases }}
+      count: ${{ steps.plan.outputs.count }}
+      retest: ${{ steps.plan.outputs.retest }}
+      vex: ${{ steps.plan.outputs.vex }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: platform-kit-org/kit/.github/actions/setup@d6b04e382fa9b1378705d1a2c5dc779b01982c25
+      - name: Check the hint
+        env:
+          COMPONENT: ${{ inputs.component }}
+          VERSION: ${{ inputs.version }}
+          REPOSITORY: ${{ inputs.repository }}
+        run: go run ./cmd/pk-site hint --component "$COMPONENT" --version "$VERSION" --repository "$REPOSITORY"
+      - name: List the releases without packages
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPONENT: ${{ inputs.component }}
+          VERSION: ${{ inputs.version }}
+          SCHEDULE: ${{ github.event.schedule }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          go run ./cmd/pk-site plan --component "$COMPONENT" --version "$VERSION" | tee -a "$GITHUB_OUTPUT"
+          if [ "$SCHEDULE" = "41 5 * * 1" ]; then echo "retest=true" >> "$GITHUB_OUTPUT"; fi
+          if [ "$SCHEDULE" = "23 4 * * *" ] || [ "$EVENT" = workflow_dispatch ]; then echo "vex=true" >> "$GITHUB_OUTPUT"; fi
+
+  verify:
+    name: verify ${{ matrix.release.component }} ${{ matrix.release.version }}
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      attestations: read
+    strategy:
+      matrix:
+        release: ${{ fromJSON(needs.plan.outputs.releases) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: platform-kit-org/kit/.github/actions/setup@d6b04e382fa9b1378705d1a2c5dc779b01982c25
+      - run: mise run build
+      - name: Check the signature, the checksums, the provenance and the release attestation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PK_RELEASE_FINGERPRINT: ${{ vars.PK_RELEASE_SIGNING_FINGERPRINT }}
+          COMPONENT: ${{ matrix.release.component }}
+          VERSION: ${{ matrix.release.version }}
+          REPOSITORY: ${{ matrix.release.repository }}
+        run: |
+          packaging/verify.sh "$COMPONENT" "$VERSION" "$REPOSITORY" verified
+          bin/pk-site history --component "$COMPONENT" --version "$VERSION" --out verified/history
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-${{ matrix.release.component }}-${{ matrix.release.version }}
+          path: verified
+          if-no-files-found: error
+
+  package:
+    name: package ${{ matrix.release.component }} ${{ matrix.release.version }} ${{ matrix.format }} ${{ matrix.platform.arch }}
+    needs: [plan, verify]
+    runs-on: ${{ matrix.platform.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ${{ fromJSON(needs.plan.outputs.releases) }}
+        format: [deb, rpm]
+        # The program writes its man pages and completions during the
+        # build, so each architecture builds on a runner of its own. The
+        # source packages come from amd64.
+        platform:
+          - { arch: amd64, runner: ubuntu-latest, mode: full }
+          - { arch: arm64, runner: ubuntu-24.04-arm, mode: binary }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: platform-kit-org/kit/.github/actions/setup@d6b04e382fa9b1378705d1a2c5dc779b01982c25
+      - run: mise run build
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-${{ matrix.release.component }}-${{ matrix.release.version }}
+          path: verified
+      - name: Build in debian:latest or fedora:latest, with lintian or rpmlint
+        env:
+          FORMAT: ${{ matrix.format }}
+          MODE: ${{ matrix.platform.mode }}
+          ARCH: ${{ matrix.platform.arch }}
+          PK_HISTORY: verified/history
+        run: |
+          packaging/build.sh "$FORMAT" verified/*_release.json verified/*_source.tar.gz out "$MODE"
+          rm -f out/*.buildinfo out/*.changes
+          mv out/result.env "out/$FORMAT-$ARCH.env"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: built-${{ matrix.release.component }}-${{ matrix.release.version }}-${{ matrix.format }}-${{ matrix.platform.arch }}
+          path: out
+          if-no-files-found: error
+
+  sign:
+    name: sign ${{ matrix.release.component }} ${{ matrix.release.version }}
+    needs: [plan, package]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    # The package subkey is a secret of this environment. The environment
+    # takes only runs of main.
+    environment: github-pages
+    strategy:
+      matrix:
+        release: ${{ fromJSON(needs.plan.outputs.releases) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: built-${{ matrix.release.component }}-${{ matrix.release.version }}-*
+          path: files
+          merge-multiple: true
+      - name: Sign each RPM and SHA256SUMS in fedora:latest
+        env:
+          PK_SIGNING_KEY: ${{ secrets.PK_PACKAGES_SIGNING_KEY }}
+          PK_SIGNING_PASSPHRASE: ${{ secrets.PK_PACKAGES_SIGNING_PASSPHRASE }}
+          PK_SIGNING_FINGERPRINT: ${{ vars.PK_PACKAGES_SIGNING_FINGERPRINT }}
+        run: |
+          mkdir builds
+          mv files/*.env builds/
+          docker run --rm -e PK_SIGNING_KEY -e PK_SIGNING_PASSPHRASE -e PK_SIGNING_FINGERPRINT \
+            -e PK_OWNER="$(id -u):$(id -g)" \
+            -v "$PWD/packaging:/packaging:ro" -v "$PWD/files:/files" \
+            fedora:latest bash /packaging/sign.sh /files
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-${{ matrix.release.component }}-${{ matrix.release.version }}
+          path: |
+            files
+            builds
+          if-no-files-found: error
+
+  test:
+    name: test ${{ matrix.release.component }} ${{ matrix.release.version }} ${{ matrix.image.id }} ${{ matrix.platform.arch }}
+    needs: [plan, sign]
+    runs-on: ${{ matrix.platform.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ${{ fromJSON(needs.plan.outputs.releases) }}
+        image:
+          - { id: fedora, name: "fedora:latest" }
+          - { id: debian, name: "debian:latest" }
+          - { id: ubuntu, name: "ubuntu:26.04" }
+        platform:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-${{ matrix.release.component }}-${{ matrix.release.version }}
+          path: signed
+      - name: Install the package and run it
+        env:
+          COMPONENT: ${{ matrix.release.component }}
+          IMAGE: ${{ matrix.image.name }}
+          ID: ${{ matrix.image.id }}
+          ARCH: ${{ matrix.platform.arch }}
+          PK_PACKAGES_FINGERPRINT: ${{ vars.PK_PACKAGES_SIGNING_FINGERPRINT }}
+        run: packaging/test-files.sh signed/files "$COMPONENT" "$IMAGE" "tests/$ID-$ARCH.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-${{ matrix.release.component }}-${{ matrix.release.version }}-${{ matrix.image.id }}-${{ matrix.platform.arch }}
+          path: tests
+          if-no-files-found: error
+
+  store:
+    name: store ${{ matrix.release.component }} ${{ matrix.release.version }}
+    needs: [plan, verify, sign, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # the release pkg/<component>/<version>
+      id-token: write # sign the attestation
+      attestations: write
+    strategy:
+      matrix:
+        release: ${{ fromJSON(needs.plan.outputs.releases) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: platform-kit-org/kit/.github/actions/setup@d6b04e382fa9b1378705d1a2c5dc779b01982c25
+      - run: mise run build
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-${{ matrix.release.component }}-${{ matrix.release.version }}
+          path: verified
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-${{ matrix.release.component }}-${{ matrix.release.version }}
+          path: signed
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: test-${{ matrix.release.component }}-${{ matrix.release.version }}-*
+          path: tests
+          merge-multiple: true
+      # The provenance of each file of the release of the site.
+      - id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: signed/files/*
+      - name: Write the record
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+          COMPONENT: ${{ matrix.release.component }}
+          SIGNING: ${{ vars.PK_PACKAGES_SIGNING_FINGERPRINT }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
+        run: |
+          number=$(sed -n 's/^number=//p' signed/builds/deb-amd64.env)
+          cp "$BUNDLE" "signed/files/${COMPONENT}_${number}_packages.sigstore.json"
+          bin/pk-site record --release verified/*_release.json --files signed/files --builds signed/builds \
+            --tests tests --verify verified/verify.env --signing "$SIGNING" \
+            --site "$GITHUB_SHA" --run "$RUN" --out record
+      - name: Make the release pkg/<component>/<version>
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: pkg/${{ matrix.release.component }}/${{ matrix.release.version }}
+        run: packaging/store.sh "$TAG" signed/files record | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # Each Monday: the newest packages of each component in the newest images.
+  retest:
+    name: retest ${{ matrix.component }} ${{ matrix.image.id }} ${{ matrix.platform.arch }}
+    needs: plan
+    if: needs.plan.outputs.retest == 'true'
+    runs-on: ${{ matrix.platform.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [pk-lab, pk-metal]
+        image:
+          - { id: fedora, name: "fedora:latest" }
+          - { id: debian, name: "debian:latest" }
+          - { id: ubuntu, name: "ubuntu:26.04" }
+        platform:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the newest package and run it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPONENT: ${{ matrix.component }}
+          IMAGE: ${{ matrix.image.name }}
+          PK_PACKAGES_FINGERPRINT: ${{ vars.PK_PACKAGES_SIGNING_FINGERPRINT }}
+        run: |
+          tag=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq ".[] | select(.draft == false and (.tag_name | startswith(\"pkg/$COMPONENT/\"))) | .tag_name" | head -n 1)
+          if [ -z "$tag" ]; then echo "$COMPONENT has no packages yet." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -D files
+          packaging/test-files.sh files "$COMPONENT" "$IMAGE" result.json
+          tail -n 1 result.json >> "$GITHUB_STEP_SUMMARY"
+
+  # Each day: govulncheck -mode binary on the program of the newest releases
+  # of each component, merged into vex/<name>.openvex.json on the branch
+  # vex. A ruleset keeps the branch append only. Fixed steps, no LLM.
+  vex:
+    name: vex ${{ matrix.component }}
+    needs: [plan, store]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.vex == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # the branch vex
+      issues: write # an issue for a new "affected"
+      id-token: write # sign the attestation
+      attestations: write
+    # The package subkey signs each version of the file.
+    environment: github-pages
+    strategy:
+      # One job at a time: each one adds a commit to the branch vex.
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        component: [pk-metal, pk-lab]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: platform-kit-org/kit/.github/actions/setup@d6b04e382fa9b1378705d1a2c5dc779b01982c25
+      - run: mise run build
+      - name: Check out the branch vex
+        run: |
+          if git fetch --no-tags --depth=1 origin vex; then
+            git worktree add .vex FETCH_HEAD
+            git -C .vex switch -c vex
+          else
+            git worktree add --orphan -b vex .vex
+          fi
+      - name: Check the programs with govulncheck and merge the results
+        id: vex
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPONENT: ${{ matrix.component }}
+          PK_RELEASE_FINGERPRINT: ${{ vars.PK_RELEASE_SIGNING_FINGERPRINT }}
+          PK_SIGNING_KEY: ${{ secrets.PK_PACKAGES_SIGNING_KEY }}
+          PK_SIGNING_PASSPHRASE: ${{ secrets.PK_PACKAGES_SIGNING_PASSPHRASE }}
+          PK_SIGNING_FINGERPRINT: ${{ vars.PK_PACKAGES_SIGNING_FINGERPRINT }}
+        run: |
+          bin/pk-site fetch --out data
+          bin/pk-site vex targets --data data > targets.txt
+          packaging/vex.sh "$COMPONENT" targets.txt .vex out
+          cat out/result.env >> "$GITHUB_OUTPUT"
+      - if: steps.vex.outputs.changed == 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: out/archives/*
+          predicate-type: https://openvex.dev/ns/v0.2.0
+          predicate-path: .vex/vex/${{ matrix.component }}.openvex.json
+      - name: Add a commit to the branch vex
+        if: steps.vex.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPONENT: ${{ matrix.component }}
+          VERSION: ${{ steps.vex.outputs.version }}
+        run: |
+          gh auth setup-git
+          cd .vex
+          git add "vex/$COMPONENT.openvex.json" "vex/$COMPONENT.openvex.json.asc"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "vex($COMPONENT): version $VERSION"
+          git push origin vex
+      - name: Open an issue for each new "affected"
+        if: steps.vex.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPONENT: ${{ matrix.component }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          jq -c '.[] | select(.status == "affected" and (.by_person | not))' out/changes.json | while read -r change; do
+            product=$(jq -r .product <<<"$change")
+            vuln=$(jq -r .vulnerability <<<"$change")
+            version=${product##*@}
+            modules=$(jq -r '.modules | join(", ")' <<<"$change")
+            body=$(printf '%s\n' \
+              "The daily check finds that $COMPONENT $version is affected by $vuln." "" \
+              "- Vulnerability: https://pkg.go.dev/vuln/$vuln (the fixed versions are there)" \
+              "- Module: $modules" \
+              "- Release: https://platform-kit.org/releases/$COMPONENT/$version/" \
+              "- VEX file: https://platform-kit.org/vex/$COMPONENT.openvex.json" \
+              "- Run: $RUN" "" \
+              "Start a patch release with the release skill. Its notes need a Security section.")
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues" -f title="$COMPONENT $version: affected by $vuln" -f body="$body" --jq .html_url
+          done
+
+  # The docs of platform-kit (docs/), built under /docs. The job has no
+  # environment, so the npm packages that build the docs cannot read the
+  # package subkey. The job build copies the result into the site.
+  docs:
+    name: docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # "last updated" dates come from git
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        with:
+          install_args: node
+          cache: false
+      # The pages show the fingerprint of the public key. Without the key file
+      # (the owner did not publish it yet), they say so.
+      - name: Build the docs
+        run: |
+          if [ -f packaging/keys/platform-kit.asc ]; then
+            PK_KEY_FINGERPRINT=$(gpg --batch --show-keys --with-colons packaging/keys/platform-kit.asc | awk -F: '$1 == "fpr" { print $10; exit }')
+            export PK_KEY_FINGERPRINT
+          fi
+          mise run docs:build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs
+          path: docs/dist
+          if-no-files-found: error
+
+  build:
+    name: build
+    needs: [plan, docs, store, vex]
+    # A release that fails stays out of the site; the next run tries again.
+    # The docs must build: the site has no old copy to keep.
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.docs.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    # The package subkey signs the indexes of the repositories.
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No cache: the job that deploys builds from the module only.
+      - uses: platform-kit-org/kit/.github/actions/setup@d6b04e382fa9b1378705d1a2c5dc779b01982c25
+      - run: mise run build
+      - name: Read the releases from GitHub, and the VEX files from the branch vex
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bin/pk-site fetch --out data
+          if git fetch --no-tags --depth=1 origin vex; then
+            mkdir -p data/vex
+            git archive FETCH_HEAD vex | tar -x -C data
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs
+          path: docs-dist
+      - name: Write the site
+        run: |
+          fpr=
+          if [ -f packaging/keys/platform-kit.asc ]; then
+            fpr=$(gpg --batch --show-keys --with-colons packaging/keys/platform-kit.asc | awk -F: '$1 == "fpr" { print $10; exit }')
+            mkdir -p _site/packages
+          fi
+          bin/pk-site pages --out _site --static public --data data --fingerprint "$fpr"
+          cp -r docs-dist _site/docs
+          if [ -n "$fpr" ]; then cp packaging/keys/platform-kit.asc _site/packages/; fi
+          if [ -d data/vex ]; then cp data/vex/*.openvex.json data/vex/*.openvex.json.asc _site/vex/ 2>/dev/null || true; fi
+      # The packages of the newest releases, from the releases of the site,
+      # each one checked against the signed SHA256SUMS of its release.
+      - name: Write and sign the APT and DNF repositories
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PK_PACKAGES_FINGERPRINT: ${{ vars.PK_PACKAGES_SIGNING_FINGERPRINT }}
+          PK_SIGNING_KEY: ${{ secrets.PK_PACKAGES_SIGNING_KEY }}
+          PK_SIGNING_PASSPHRASE: ${{ secrets.PK_PACKAGES_SIGNING_PASSPHRASE }}
+          PK_SIGNING_FINGERPRINT: ${{ vars.PK_PACKAGES_SIGNING_FINGERPRINT }}
+        run: |
+          bin/pk-site pool --data data > pool.txt
+          if [ ! -s pool.txt ]; then
+            echo "No release has packages yet: no repositories." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends apt-utils createrepo-c
+          packaging/collect.sh pool.txt pool
+          packaging/repo.sh pool repo
+          cp -r repo/deb repo/rpm _site/packages/
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    name: deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

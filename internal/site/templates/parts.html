@@ -1,0 +1,30 @@
+{{define "badges"}}{{range .}} <span class="pk-badge{{with .Class}} {{.}}{{end}}">{{.Text}}</span>{{end}}{{end}}
+
+{{define "tabs"}}
+    <div class="pk-tabs" data-tabs>
+      <div class="pk-tablist" role="tablist" aria-label="Ways to install" hidden>
+{{- range $i, $t := .}}
+        <button type="button" role="tab" id="tab-{{$t.ID}}" aria-controls="panel-{{$t.ID}}" aria-selected="{{if eq $i 0}}true{{else}}false{{end}}" tabindex="{{if eq $i 0}}0{{else}}-1{{end}}">{{$t.Label}}</button>
+{{- end}}
+      </div>
+{{- range .}}
+      <section class="pk-tabpanel" id="panel-{{.ID}}" role="tabpanel" aria-labelledby="tab-{{.ID}}" tabindex="0">
+        <h3 class="pk-tabtitle">{{.Label}}</h3>
+        <pre><code>{{.Code}}</code></pre>
+{{- with .Note}}
+        <p class="pk-note">{{.}}</p>
+{{- end}}
+      </section>
+{{- end}}
+    </div>
+{{- end}}
+
+{{define "row"}}
+        <li class="pk-row{{if .Prerelease}} pk-row-pre{{end}}">
+          <span class="pk-row-date">{{dayMonth .Date}}</span>
+          <span class="pk-row-main">
+            <a class="pk-row-name" href="{{.Name}}/{{.Version}}/">{{.Name}} {{.Version}}</a>{{template "badges" .Badges}}{{range .Chips}} <span class="pk-chip">{{.}}</span>{{end}}
+            <span class="pk-row-summary">{{.Summary}}</span>
+          </span>
+        </li>
+{{- end}}

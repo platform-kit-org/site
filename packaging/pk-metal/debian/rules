@@ -1,0 +1,61 @@
+#!/usr/bin/make -f
+# The build of pk-metal from the source archive of the release. All Go modules
+# are in vendor/, so the build needs no network. pk-site package writes the
+# values between @ signs from release.json.
+
+include /usr/share/dpkg/pkg-info.mk
+include /usr/share/dpkg/architecture.mk
+include debian/relations.mk
+
+# The program prints the tag of the release (v0.2.0-rc.1, not 0.2.0~rc.1).
+VERSION := v$(subst ~,-,$(DEB_VERSION_UPSTREAM))
+PROGRAM := _build/pk-metal
+
+export CGO_ENABLED := 0
+export GOTOOLCHAIN := local
+export GOPROXY := off
+export GOFLAGS := -mod=vendor -trimpath -buildvcs=false
+export GOCACHE := $(CURDIR)/_build/cache
+export GOPATH := $(CURDIR)/_build/gopath
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	go build -buildmode=pie -ldflags "-s -w -X main.version=$(VERSION)" -o $(PROGRAM) ./cmd/pk-metal
+	# The program writes its man pages and its completions, so a new command
+	# gets both with no change here. The man pages get the date of
+	# SOURCE_DATE_EPOCH, which dpkg-buildpackage takes from the changelog.
+	mkdir -p _build/man _build/completions/bash _build/completions/zsh _build/completions/fish
+	$(PROGRAM) __man _build/man >/dev/null
+	$(PROGRAM) completion bash >_build/completions/bash/pk-metal
+	$(PROGRAM) completion zsh >_build/completions/zsh/_pk-metal
+	$(PROGRAM) completion fish >_build/completions/fish/pk-metal.fish
+
+# The tests of the release ran in its CI. Some of them need a Kubernetes API
+# server and the BMC simulator, which are not build dependencies.
+override_dh_auto_test:
+	$(PROGRAM) version
+
+override_dh_auto_install:
+
+override_dh_auto_clean:
+	rm -rf _build
+
+# The program has no debug information (-s -w), like the program of the
+# release.
+override_dh_dwz:
+
+override_dh_strip:
+	dh_strip --no-automatic-dbgsym
+
+override_dh_gencontrol:
+	dh_gencontrol -- "-Vpk:Depends=$(PK_DEPENDS_$(DEB_HOST_ARCH))" "-Vpk:Recommends=$(PK_RECOMMENDS_$(DEB_HOST_ARCH))"
+
+# The Apache License 2.0 requires the NOTICE files of the Go modules in the
+# package.
+override_dh_installdocs:
+	dh_installdocs
+	find vendor -type f \( -name NOTICE -o -name NOTICE.txt \) -exec install -Dpm 0644 {} debian/pk-metal/usr/share/doc/pk-metal/{} \;

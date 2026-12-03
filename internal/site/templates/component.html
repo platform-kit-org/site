@@ -1,0 +1,69 @@
+{{define "component"}}
+{{- with .Data}}
+    <p class="pk-crumbs"><a href="../">releases</a> / {{.Comp.Name}}</p>
+    <p class="pk-kicker">Component{{with .Newest}} · newest {{.Version}}{{end}}</p>
+    <h1>{{.Comp.Name}}</h1>
+    <p class="pk-tagline">{{.Comp.Text}}</p>
+    <p class="pk-links"><a href="{{.Comp.Site}}">Docs: {{.Comp.Host}}</a> <a href="{{.Comp.GitHub}}">GitHub</a> <a href="feed.xml">Atom feed</a></p>
+    <h2>Newest release</h2>
+{{- with .Newest}}
+    <p class="pk-newest-line"><a href="{{.Version}}/">{{.Version}}</a> <span class="pk-date">{{longDate .Date}}</span>{{template "badges" .Badges}}</p>
+    <p>{{.Summary}} <a href="{{.Version}}/#notes">Release notes</a></p>
+{{- else}}
+    <p>No release yet. Only pre-releases are there.</p>
+{{- end}}
+{{- with .Pre}}
+    <p class="pk-pre">Pre-release <a href="{{.Version}}/">{{.Version}}</a>{{if eq .Channel "testing"}} in testing{{end}}: {{.Summary}}</p>
+{{- else}}
+    <p class="pk-pre">No newer pre-release.</p>
+{{- end}}
+{{- if .Tabs}}
+    <h2>Install</h2>
+{{- template "tabs" .Tabs}}
+{{- if .Comp.Packages}}
+    <p>First time? <a href="../../packages/">Add the repositories</a>.{{with .Operator}} The operator:{{range $i, $l := .}}{{if $i}} and{{end}} <a href="{{$l.URL}}">{{$l.Text}}</a>{{end}}.{{end}}</p>
+{{- end}}
+{{- end}}
+{{- if .Upgrade}}
+    <h2>Upgrade from an older version</h2>
+    <div class="pk-upgrade" data-upgrade>
+      <p class="pk-upgrade-choice" hidden><label for="have">You have</label> <select id="have">
+{{- range $i, $v := .Options}}
+        <option value="{{$i}}">{{$v}}</option>
+{{- end}}
+      </select> The steps up to the newest release:</p>
+      <ol class="pk-upgrade-list">
+{{- range .Upgrade}}
+        <li data-index="{{.Index}}">
+          <h3>{{.Version}}</h3>
+          <ul>
+{{- range .Steps}}
+            <li>{{.}}</li>
+{{- end}}
+          </ul>
+        </li>
+{{- end}}
+      </ol>
+    </div>
+{{- end}}
+    <h2>All releases</h2>
+    <table class="pk-table">
+      <thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Summary</th><th scope="col">Packages</th></tr></thead>
+      <tbody>
+{{- range .Releases}}
+        <tr{{if .Prerelease}} class="pk-row-pre"{{end}}><td><a href="{{.Version}}/">{{.Version}}</a></td><td>{{shortDate .Date}}</td><td>{{.Summary}}{{template "badges" .Badges}}</td><td>{{if .Channel}}{{.Channel}}{{else}}{{range .Chips}}{{.}}{{end}}{{end}}</td></tr>
+{{- end}}
+      </tbody>
+    </table>
+{{- with .Package}}
+    <h2>The package</h2>
+    <dl class="pk-facts">
+      <dt>Name</dt><dd>{{.Name}}</dd>
+      <dt>Files</dt><dd>{{.Files}}</dd>
+      <dt>Needs</dt><dd>{{if .Needs}}{{range $i, $n := .Needs}}{{if $i}}, {{end}}{{$n}}{{end}}{{else}}nothing: a static program{{end}}</dd>
+      <dt>Systems</dt><dd>{{.Systems}}</dd>
+    </dl>
+{{- end}}
+    <p class="pk-links"><a href="../">All releases of all components</a> <a href="{{.Comp.GitHub}}">Source on GitHub</a></p>
+{{- end}}
+{{- end}}

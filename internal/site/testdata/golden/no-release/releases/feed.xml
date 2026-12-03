@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>platform-kit releases</title>
+  <id>https://platform-kit.org/releases/feed.xml</id>
+  <updated>1970-01-01T00:00:00Z</updated>
+  <link href="https://platform-kit.org/releases/feed.xml" rel="self"></link>
+  <link href="https://platform-kit.org/releases/"></link>
+  <author>
+    <name>platform-kit</name>
+    <uri>https://platform-kit.org/</uri>
+  </author>
+</feed>

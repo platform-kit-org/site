@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Known vulnerabilities · platform-kit</title>
+  <meta name="description" content="The daily VEX files of the components of platform-kit: the state of each known vulnerability for each release.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <header class="pk-header">
+    <a class="pk-brand" href="../">platform-kit</a>
+    <nav class="pk-nav" aria-label="Components">
+      <a href="https://metal.platform-kit.org/">pk-metal</a>
+      <a href="https://lab.platform-kit.org/">pk-lab</a>
+      <a href="https://kit.platform-kit.org/">kit</a>
+      <a href="https://github.com/platform-kit-org/net">pk-net</a>
+      <a href="../releases/">releases</a>
+      <a href="../packages/">packages</a>
+      <a href="../docs/">docs</a>
+      <a class="pk-nav-org" href="https://github.com/platform-kit-org">GitHub</a>
+    </nav>
+  </header>
+  <main class="pk-main">
+    <p class="pk-kicker">VEX</p>
+    <h1>Known vulnerabilities</h1>
+    <p class="pk-tagline">Each day, the site checks the program of the newest releases of each component with govulncheck and the Go vulnerability database of that day.</p>
+    <p>A file for each component holds the result in the OpenVEX format. When a state changes, the site adds a statement and keeps the old ones, so the file is the history of each state. The package subkey signs each version of the file (.asc), and a Sigstore attestation ties it to the digest of each archive. A scanner reads the file with <code>trivy --vex</code> or <code>grype --vex</code>.</p>
+  </main>
+  <footer class="pk-footer">
+    <nav class="pk-legal" aria-label="Legal">
+      <a href="../legal-notice/">Legal notice</a>
+      <a href="../privacy/">Privacy policy</a>
+    </nav>
+  </footer>
+</body>
+</html>

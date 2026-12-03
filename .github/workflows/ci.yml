@@ -1,0 +1,110 @@
+# The checks of each pull request. The jobs run the same `mise run` tasks a
+# person runs locally. Actions are pinned to a commit; the tag is in the
+# comment next to it.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: platform-kit-org/kit/.github/actions/setup@d6b04e382fa9b1378705d1a2c5dc779b01982c25
+        with:
+          cache: go
+      - name: Build
+        run: mise run build
+      # The golden files of the pages are part of the tests.
+      - name: Unit tests
+        run: mise run test
+      - name: Write the site
+        run: mise run pages
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: platform-kit-org/kit/.github/actions/setup@d6b04e382fa9b1378705d1a2c5dc779b01982c25
+        with:
+          cache: go-lint
+      # Separate steps, so that one failing check does not hide the others.
+      - name: Common files and repository structure (kit)
+        run: mise run kit:check
+      - name: Job lists of the docs
+        if: always()
+        run: mise run generate:check
+      - name: Shell scripts
+        if: always()
+        run: mise run lint:shell
+      - name: golangci-lint
+        if: always()
+        run: mise run lint:go
+      - name: Workflows (actionlint and zizmor)
+        if: always()
+        env:
+          MISE_GITHUB_TOKEN: ${{ github.token }} # mise checks the attestations of the tools
+        run: mise run lint:actions
+      # A vulnerability published after a merge fails the next run, also
+      # of a pull request that did not cause it: update the module then.
+      - name: Known vulnerabilities
+        if: always()
+        run: mise run lint:vuln
+
+  # The packages of a snapshot of pk-lab, with a throwaway key: build, lint,
+  # sign, install tests, the APT and DNF repositories and install tests from
+  # them. Nothing is published, and no secret is in this job.
+  packages:
+    name: packages (dry run)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # A commit of platform-kit-org/lab with packaging.yaml and the command
+      # __man.
+      LAB_COMMIT: 42edb97dc1136100958f37af0e8efd675a415b9d
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: platform-kit-org/lab
+          ref: ${{ env.LAB_COMMIT }}
+          path: .lab
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: platform-kit-org/kit/.github/actions/setup@d6b04e382fa9b1378705d1a2c5dc779b01982c25
+        with:
+          cache: go
+      - run: mise run build
+      - name: Make a snapshot of pk-lab
+        working-directory: .lab
+        env:
+          MISE_GITHUB_TOKEN: ${{ github.token }} # mise checks the attestations of the tools
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/.lab
+        run: |
+          mise install
+          mise run release:snapshot
+      - name: Build, sign, test and publish with a throwaway key
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends apt-utils createrepo-c
+          packaging/dryrun.sh .lab/dist pk-lab dryrun

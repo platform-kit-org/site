@@ -1,0 +1,179 @@
+{
+  "format": 1,
+  "component": "pk-lab",
+  "repository": "platform-kit-org/lab",
+  "version": "v0.1.1",
+  "number": "0.1.1",
+  "prerelease": false,
+  "first": false,
+  "previous": "v0.1.0",
+  "date": "2027-01-05T09:00:00Z",
+  "commit": "3ff7eeaa5ab1b11989a3eff64057efeb3374288a",
+  "summary": "A fix for the start of a machine with two disks.",
+  "notes": {
+    "path": "docs/src/content/docs/project/releases/v0.1.1.md",
+    "url": "https://lab.platform-kit.org/project/releases/v0.1.1/",
+    "markdown": "This release fixes the start of a machine with two disks.\n\n## Fixed\n\n- `pk-lab up` starts a machine with two disks.\n\nAll changes: [v0.1.0...v0.1.1](https://github.com/platform-kit-org/lab/compare/v0.1.0...v0.1.1)\n",
+    "sections": [
+      "Fixed"
+    ],
+    "security": false,
+    "steps": [],
+    "words": 25
+  },
+  "history": "https://github.com/platform-kit-org/lab/compare/v0.1.0...v0.1.1",
+  "build": {
+    "go": "go1.27.3",
+    "kit": "3f2a9c1b8e4d5f60718293a4b5c6d7e8f9012345",
+    "workflow": "platform-kit-org/kit/.github/workflows/release.yml",
+    "run": "https://github.com/platform-kit-org/lab/actions/runs/1/attempts/1",
+    "snapshot": false
+  },
+  "dependencies": [
+    {
+      "module": "github.com/platform-kit-org/kit",
+      "version": "v0.1.0",
+      "commit": ""
+    }
+  ],
+  "assets": [
+    {
+      "name": "pk-lab_0.1.1.openvex.json",
+      "kind": "openvex",
+      "size": 3000,
+      "sha256": "8e44e0b7f0c7220a65751a4e6fe1f65fccf24fa76761213c9b41eb8a845a0c41",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.1/pk-lab_0.1.1.openvex.json"
+    },
+    {
+      "name": "pk-lab_0.1.1_checksums.txt",
+      "kind": "checksums",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.1/pk-lab_0.1.1_checksums.txt"
+    },
+    {
+      "name": "pk-lab_0.1.1_checksums.txt.asc",
+      "kind": "signature",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.1/pk-lab_0.1.1_checksums.txt.asc"
+    },
+    {
+      "name": "pk-lab_0.1.1_linux_amd64.cdx.json",
+      "kind": "sbom-cyclonedx",
+      "os": "linux",
+      "arch": "amd64",
+      "size": 88000,
+      "sha256": "27dfdd1446147560be60c15ddb0edcb794f1e3de557b7e6ca4e43673923bc258",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.1/pk-lab_0.1.1_linux_amd64.cdx.json"
+    },
+    {
+      "name": "pk-lab_0.1.1_linux_amd64.spdx.json",
+      "kind": "sbom-spdx",
+      "os": "linux",
+      "arch": "amd64",
+      "size": 90000,
+      "sha256": "fd5f4f817f2b77c564d0bd60fa66dead22c2e0eea596177b4d1a55881c2f982a",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.1/pk-lab_0.1.1_linux_amd64.spdx.json"
+    },
+    {
+      "name": "pk-lab_0.1.1_linux_amd64.tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "arch": "amd64",
+      "size": 4400000,
+      "sha256": "52a9e635e0a4f2473af060aa56d01d9ca766ab40e84113ed938ab234c63a2b4f",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.1/pk-lab_0.1.1_linux_amd64.tar.gz"
+    },
+    {
+      "name": "pk-lab_0.1.1_linux_arm64.cdx.json",
+      "kind": "sbom-cyclonedx",
+      "os": "linux",
+      "arch": "arm64",
+      "size": 88000,
+      "sha256": "7cfcacca29c75eb4c5dfd9daf50baaad0d80c7f411166f91a61aecc148b190df",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.1/pk-lab_0.1.1_linux_arm64.cdx.json"
+    },
+    {
+      "name": "pk-lab_0.1.1_linux_arm64.spdx.json",
+      "kind": "sbom-spdx",
+      "os": "linux",
+      "arch": "arm64",
+      "size": 90000,
+      "sha256": "8bfe0123c662b57d4b0df458f81ffa694ec82fb89185a42fee2339318aae9ebc",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.1/pk-lab_0.1.1_linux_arm64.spdx.json"
+    },
+    {
+      "name": "pk-lab_0.1.1_linux_arm64.tar.gz",
+      "kind": "archive",
+      "os": "linux",
+      "arch": "arm64",
+      "size": 4000000,
+      "sha256": "b9bf670f44ec60f8641dcc4cb0e1320f7babb0867b238c6908986802c78b95a8",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.1/pk-lab_0.1.1_linux_arm64.tar.gz"
+    },
+    {
+      "name": "pk-lab_0.1.1_provenance.sigstore.json",
+      "kind": "provenance",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.1/pk-lab_0.1.1_provenance.sigstore.json"
+    },
+    {
+      "name": "pk-lab_0.1.1_release.json",
+      "kind": "index",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.1/pk-lab_0.1.1_release.json"
+    },
+    {
+      "name": "pk-lab_0.1.1_sbom.sigstore.json",
+      "kind": "sbom-attestations",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.1/pk-lab_0.1.1_sbom.sigstore.json"
+    },
+    {
+      "name": "pk-lab_0.1.1_source.tar.gz",
+      "kind": "source",
+      "size": 860000,
+      "sha256": "45d3a60e2cf2fcc1bfd652a14abb782adc547e135b117285500e3bedff0e1559",
+      "url": "https://github.com/platform-kit-org/lab/releases/download/v0.1.1/pk-lab_0.1.1_source.tar.gz"
+    }
+  ],
+  "evidence": {
+    "checksums": "pk-lab_0.1.1_checksums.txt",
+    "signature": "pk-lab_0.1.1_checksums.txt.asc",
+    "provenance": "pk-lab_0.1.1_provenance.sigstore.json",
+    "sboms": [
+      "pk-lab_0.1.1_linux_amd64.cdx.json",
+      "pk-lab_0.1.1_linux_amd64.spdx.json",
+      "pk-lab_0.1.1_linux_arm64.cdx.json",
+      "pk-lab_0.1.1_linux_arm64.spdx.json"
+    ],
+    "sbom_attestations": "pk-lab_0.1.1_sbom.sigstore.json",
+    "openvex": "pk-lab_0.1.1.openvex.json"
+  },
+  "image": null,
+  "package": {
+    "requires": [],
+    "recommends": [
+      {
+        "name": "qemu-system",
+        "version": ">= 6.2"
+      },
+      {
+        "name": "qemu-img"
+      },
+      {
+        "name": "uefi-firmware"
+      },
+      {
+        "name": "iproute"
+      },
+      {
+        "name": "iptables"
+      },
+      {
+        "name": "sudo"
+      },
+      {
+        "name": "curl",
+        "version": ">= 7.86"
+      },
+      {
+        "name": "yq"
+      }
+    ]
+  }
+}

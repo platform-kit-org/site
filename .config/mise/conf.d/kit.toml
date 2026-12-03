@@ -1,0 +1,59 @@
+# The tasks that each repository of platform-kit has. This file comes from
+# platform-kit-org/kit (harness/common): mise run kit:sync writes it. A task of
+# the same name in mise.toml replaces a task here.
+
+[tasks."kit:sync"]
+description = "Copy the common files of platform-kit-org/kit, at the commit in kit.ref, into this repository"
+run = ".config/mise/kit.sh sync"
+
+[tasks."kit:check"]
+description = "Check that the common files are the files of kit.ref, and that the repository has the common structure"
+run = ".config/mise/kit.sh check"
+
+[tasks."kit:update"]
+description = "Take another commit of platform-kit-org/kit: mise run kit:update <commit>. Changes kit.ref, go.mod, the docs package and the workflows, then copies the common files"
+run = ".config/mise/kit.sh update"
+
+[tasks."lint:shell"]
+description = "bash -n and shellcheck over each shell script of the repository"
+# shellcheck is a system package (apt-get install shellcheck); there is no mise pin for it.
+run = '''
+scripts=$(git ls-files '*.sh')
+[ -n "$scripts" ] || exit 0
+for script in $scripts; do
+  bash -n "$script"
+done
+command -v shellcheck >/dev/null || { echo "lint:shell: shellcheck is not on PATH; install it (apt-get install shellcheck)" >&2; exit 1; }
+# shellcheck disable=SC2086
+shellcheck --severity=warning $scripts
+echo "lint:shell: clean"
+'''
+
+[tasks."lint:actions"]
+description = "actionlint and zizmor over the workflows and the actions of .github"
+# The tools at fixed versions: mise installs each one when the task needs it,
+# and checks its checksum and its attestation. PK_TOOLS=path takes the tools on
+# PATH instead. zizmor runs offline, so the result needs no token and no
+# network; Dependabot finds the actions with a known vulnerability.
+run = '''
+[ -d .github ] || exit 0
+lint='actionlint && zizmor --offline --no-progress .github'
+if [ "${PK_TOOLS:-}" = path ]; then
+  bash -c "$lint"
+else
+  mise exec aqua:rhysd/actionlint@1.7.12 aqua:zizmorcore/zizmor@1.33.1 -- bash -c "$lint"
+fi
+echo "lint:actions: clean"
+'''
+
+[tasks."release:snapshot"]
+description = "Make all files of a release in dist/, with no signature and no upload: mise run release:snapshot [<version>]"
+run = ".config/mise/kit.sh release snapshot"
+
+[tasks."release:notes"]
+description = "Check the notes files (docs/src/content/docs/project/releases/) against the writer rules of the release skill"
+run = ".config/mise/kit.sh release lint-notes"
+
+[tasks."pr:check"]
+description = "Check the title and the text of a pull request: mise run pr:check -- --title '<title>' --body-file <file>"
+run = ".config/mise/kit.sh release pk-kit pr-text"

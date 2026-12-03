@@ -1,6 +1,13 @@
 version: 2
 updates:
+  # The workflows. The workflows and the action of kit change with
+  # mise run kit:update.
   - package-ecosystem: github-actions
-    directory: /
+    directories: ["/", "/.github/actions/*"]
     schedule:
       interval: weekly
+    # A new version waits a week: a bad release is often withdrawn in that time.
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: "platform-kit-org/kit*"

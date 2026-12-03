@@ -1,0 +1,39 @@
+---
+title: Follow the releases
+description: Where to see the releases of each component, and the Atom feeds that tell you when a new release comes.
+type: howto
+xref: { cat: howto, id: follow-the-releases }
+sidebar:
+  order: 4
+---
+
+The site lists the releases of each component. It builds the pages from the files of the releases on GitHub.
+
+## The pages
+
+| Page | What it shows |
+| --- | --- |
+| [platform-kit.org/releases](https://platform-kit.org/releases/) | All releases, newest first. |
+| `platform-kit.org/releases/<component>/` | The releases of one component, with the install steps. |
+| `platform-kit.org/releases/<component>/<version>/` | The notes, the files, the packages and the checks of one release. |
+| [platform-kit.org/vex](https://platform-kit.org/vex/) | The VEX files. See [](howto:use-the-vex-files). |
+| [platform-kit.org/packages](https://platform-kit.org/packages/) | The repositories and the packages in them. |
+
+The text of the notes on a release page is the text of the GitHub release. The site shows it word for word.
+
+## The feeds
+
+Each list has an Atom feed. Add the address to a feed reader.
+
+```text
+https://platform-kit.org/releases/feed.xml
+https://platform-kit.org/releases/pk-metal/feed.xml
+https://platform-kit.org/releases/pk-lab/feed.xml
+```
+
+The first feed has all components. The others have one component each.
+
+## When a page shows a release
+
+A page shows a release after the workflow `packages` finished for it. The packages need some minutes.
+A hint from the release workflow starts the workflow at once. The daily run finds a release that a hint missed.

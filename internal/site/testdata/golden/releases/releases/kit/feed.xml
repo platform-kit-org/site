@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>kit releases</title>
+  <id>https://platform-kit.org/releases/kit/feed.xml</id>
+  <updated>2026-12-14T10:00:00Z</updated>
+  <link href="https://platform-kit.org/releases/kit/feed.xml" rel="self"></link>
+  <link href="https://platform-kit.org/releases/kit/"></link>
+  <author>
+    <name>platform-kit</name>
+    <uri>https://platform-kit.org/</uri>
+  </author>
+  <entry>
+    <title>kit v0.1.0</title>
+    <id>tag:platform-kit.org,2026-12-14:/releases/kit/v0.1.0</id>
+    <link href="https://platform-kit.org/releases/kit/v0.1.0/"></link>
+    <updated>2026-12-14T10:00:00Z</updated>
+    <category term="kit"></category>
+    <summary>The shared parts at a version: the Go packages, the docs system and the harness.</summary>
+    <content type="html">&lt;p&gt;kit v0.1.0 is the first version of the shared parts of platform-kit.&lt;/p&gt;&#xA;&lt;h3&gt;What you get&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;The Go packages &lt;code&gt;bmc&lt;/code&gt;, &lt;code&gt;poll&lt;/code&gt; and &lt;code&gt;testpki&lt;/code&gt;.&lt;/li&gt;&#xA;&lt;li&gt;The docs system and the harness.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;All changes: &lt;a href=&#34;https://github.com/platform-kit-org/kit/commits/v0.1.0&#34;&gt;v0.1.0&lt;/a&gt;&lt;/p&gt;&#xA;</content>
+  </entry>
+</feed>

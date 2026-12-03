@@ -1,0 +1,30 @@
+{{define "releases"}}
+    <p class="pk-kicker">Releases</p>
+    <h1>Releases</h1>
+    <p class="pk-tagline">Each release of each component. The packages are in the channel testing.</p>
+{{- with .Data}}
+{{- if .Newest}}
+    <h2 class="pk-section">Newest</h2>
+    <ul class="pk-newest">
+{{- range .Newest}}
+      <li><a href="{{.Name}}/"><span class="pk-newest-name">{{.Name}}</span> <span class="pk-newest-version">{{.Version}}</span></a> <span class="pk-newest-date">{{shortDate .Date}}</span></li>
+{{- end}}
+    </ul>
+{{- end}}
+    <nav class="pk-filter" aria-label="Components">
+      <a href="./" aria-current="page">all</a>
+{{- range .Components}}
+      <a href="{{.Name}}/">{{.Name}}</a>
+{{- end}}
+      <a href="feed.xml">Atom feed</a>
+    </nav>
+{{- range .Months}}
+    <h2>{{.Name}}</h2>
+    <ul class="pk-rows">
+{{- range .Releases}}{{template "row" .}}{{end}}
+    </ul>
+{{- else}}
+    <p>No component has a release yet.</p>
+{{- end}}
+{{- end}}
+{{- end}}

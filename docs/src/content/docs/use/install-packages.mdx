@@ -1,0 +1,152 @@
+---
+title: Install the packages
+description: Install pk-lab and pk-metal from the APT and DNF repositories of platform-kit, or from the archive of a release. Pin a version and remove a package.
+type: howto
+xref: { cat: howto, id: install-packages }
+sidebar:
+  order: 1
+---
+
+import Callout from '@platform-kit/docs/components/Callout.astro';
+import Fingerprint from '../../../components/Fingerprint.astro';
+
+The site builds a Debian package and a Fedora package from each release of pk-lab and pk-metal.
+Each package is for amd64 and arm64. The repositories are at `https://platform-kit.org/packages/`.
+The short address of this page is [platform-kit.org/install](https://platform-kit.org/install/).
+
+## Before you start
+
+- You use Debian 13, Ubuntu 26.04 or Fedora (the newest release). The install tests run on these systems.
+- You have `sudo` and `curl`.
+- You know that the channel is `testing`. See [](concept:versions-and-channels).
+
+The packages of pk-lab recommend the programs that it calls, for example QEMU and iproute.
+The package manager installs them with the package. Docker Engine is not a dependency of the package. `pk-lab doctor` checks it.
+
+## Install on Debian and Ubuntu
+
+1. Get the public key of the project.
+
+   ```sh
+   sudo install -d -m 0755 /etc/apt/keyrings
+   sudo curl -fsSLo /etc/apt/keyrings/platform-kit.asc \
+     https://platform-kit.org/packages/platform-kit.asc
+   ```
+
+2. Compare the fingerprint of the key with the one on this page.
+
+   ```sh
+   gpg --show-keys --with-fingerprint /etc/apt/keyrings/platform-kit.asc
+   ```
+
+   <Fingerprint />
+
+3. Add the repository.
+
+   ```sh
+   sudo curl -fsSLo /etc/apt/sources.list.d/platform-kit.sources \
+     https://platform-kit.org/packages/platform-kit.sources
+   ```
+
+   The file names the suite `testing`, the component `main` and the key in `Signed-By`.
+
+4. Install a package.
+
+   ```sh
+   sudo apt update
+   sudo apt install pk-lab pk-metal
+   ```
+
+## Install on Fedora
+
+1. Add the repository.
+
+   ```sh
+   sudo dnf config-manager addrepo \
+     --from-repofile=https://platform-kit.org/packages/platform-kit.repo
+   ```
+
+   The file sets `gpgcheck=1` and `repo_gpgcheck=1`. DNF checks each package and the metadata of the repository.
+
+2. Install a package. DNF asks you to accept the key. Compare its fingerprint with the one above.
+
+   ```sh
+   sudo dnf install pk-lab pk-metal
+   ```
+
+## Check the result
+
+```sh
+pk-lab version
+pk-metal version
+```
+
+Each command prints the version of the release. The package has the man pages and the shell completions too: `man pk-lab`.
+
+## Install an older version, or keep a version
+
+The repositories hold the 3 newest releases of each component.
+
+Debian and Ubuntu:
+
+```sh
+apt list -a pk-lab                     # the versions in the repository
+sudo apt install pk-lab=0.1.0-1        # one version
+sudo apt-mark hold pk-lab              # no upgrade
+sudo apt-mark unhold pk-lab            # upgrades again
+```
+
+Fedora:
+
+```sh
+dnf list --showduplicates pk-lab       # the versions in the repository
+sudo dnf install pk-lab-0.1.0          # one version
+sudo dnf install 'dnf-command(versionlock)'
+sudo dnf versionlock add pk-lab        # no upgrade
+```
+
+A pre-release has a tilde in its package version: `0.2.0~rc.1`. It sorts before `0.2.0`.
+
+## Remove a package or the repository
+
+Debian and Ubuntu:
+
+```sh
+sudo apt remove pk-lab
+sudo rm /etc/apt/sources.list.d/platform-kit.sources /etc/apt/keyrings/platform-kit.asc
+```
+
+Fedora:
+
+```sh
+sudo dnf remove pk-lab
+sudo rm /etc/yum.repos.d/platform-kit.repo
+```
+
+The commands do not touch your data, for example the files of a lab.
+
+## Install from an archive
+
+Use the archive when you have another distribution, or when you want one exact file.
+
+1. Download the archive and the checksums from the release on GitHub. [](howto:verify-a-release) shows the commands.
+2. Check the files before you use them.
+3. Unpack the archive and copy the program.
+
+   ```sh
+   tar -xzf pk-lab_0.1.0_linux_amd64.tar.gz
+   sudo install -m 0755 pk-lab /usr/local/bin/
+   ```
+
+The archive also has the man pages, the completions, `LICENSE`, `README.md` and the notes as `CHANGELOG.md`.
+The folder names differ between components. Read the `README.md` in the archive.
+
+<Callout type="note">
+The archive needs the programs that the package recommends. For pk-lab, they are QEMU, UEFI firmware, iproute, iptables and curl.
+</Callout>
+
+## If a step fails
+
+- `apt update` says that the signature is not valid: get the key again, and compare the fingerprint.
+- DNF says that the repository file is not found: use the newest `platform-kit.repo` file from the address above.
+- The version is older than you expect: the release has no packages yet. The site builds them after the release. See [](ref:packages-workflow).

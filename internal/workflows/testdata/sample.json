@@ -1,0 +1,130 @@
+{
+  "source": "example/repo/.github/workflows/sample.yml",
+  "name": "sample",
+  "permissions": [],
+  "events": [
+    {
+      "name": "workflow_call",
+      "detail": []
+    },
+    {
+      "name": "workflow_dispatch",
+      "detail": []
+    },
+    {
+      "name": "schedule",
+      "detail": [
+        "23 4 * * *",
+        "41 5 * * 1"
+      ]
+    },
+    {
+      "name": "push",
+      "detail": [
+        "main"
+      ]
+    },
+    {
+      "name": "pull_request",
+      "detail": []
+    }
+  ],
+  "inputs": [
+    {
+      "name": "version",
+      "type": "string",
+      "default": "",
+      "description": "The version, for example v0.2.0."
+    },
+    {
+      "name": "publish",
+      "type": "boolean",
+      "default": "false",
+      "description": "Publish the release."
+    }
+  ],
+  "jobs": [
+    {
+      "id": "plan",
+      "name": "plan",
+      "needs": [],
+      "after": [],
+      "level": 0,
+      "condition": "",
+      "environment": "",
+      "permissions": [
+        "contents: read",
+        "actions: read"
+      ],
+      "inherit": false,
+      "matrix": [],
+      "secrets": [],
+      "variables": []
+    },
+    {
+      "id": "build",
+      "name": "",
+      "needs": [
+        "plan"
+      ],
+      "after": [
+        "plan"
+      ],
+      "level": 1,
+      "condition": "inputs.publish",
+      "environment": "",
+      "permissions": [],
+      "inherit": true,
+      "matrix": [
+        "release",
+        "format"
+      ],
+      "secrets": [],
+      "variables": [
+        "SIGNING_FINGERPRINT"
+      ]
+    },
+    {
+      "id": "sign",
+      "name": "sign and publish",
+      "needs": [
+        "plan",
+        "build"
+      ],
+      "after": [
+        "build"
+      ],
+      "level": 2,
+      "condition": "",
+      "environment": "release",
+      "permissions": [
+        "write-all"
+      ],
+      "inherit": false,
+      "matrix": [],
+      "secrets": [
+        "SIGNING_KEY",
+        "SIGNING_PASSPHRASE"
+      ],
+      "variables": []
+    },
+    {
+      "id": "notify",
+      "name": "",
+      "needs": [
+        "sign"
+      ],
+      "after": [
+        "sign"
+      ],
+      "level": 3,
+      "condition": "",
+      "environment": "github-pages",
+      "permissions": [],
+      "inherit": true,
+      "matrix": [],
+      "secrets": [],
+      "variables": []
+    }
+  ]
+}

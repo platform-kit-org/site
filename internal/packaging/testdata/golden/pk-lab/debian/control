@@ -1,0 +1,26 @@
+Source: pk-lab
+Section: admin
+Priority: optional
+Maintainer: platform-kit <packages@example.org>
+Rules-Requires-Root: no
+Build-Depends: debhelper-compat (= 13),
+               golang-go (>= 2:1.26~) <!pkg.pk-lab.godev>,
+Standards-Version: 4.7.2
+Homepage: https://lab.platform-kit.org/
+Vcs-Browser: https://github.com/platform-kit-org/site/tree/main/packaging/pk-lab
+Vcs-Git: https://github.com/platform-kit-org/site.git -b main [packaging/pk-lab]
+
+Package: pk-lab
+Architecture: amd64 arm64
+Depends: ${misc:Depends}, ${pk:Depends}
+Recommends: ${pk:Recommends}
+Description: virtual site with simulated BMCs and QEMU machines
+ pk-lab makes a small rack on one Linux workstation from one file: a
+ network, a kind cluster if you need one, and UEFI virtual machines under
+ QEMU. Each machine has a simulated BMC that speaks Redfish, so a component
+ that installs machines through their BMCs does the same work as at a real
+ site.
+ .
+ pk-lab doctor checks the workstation and names the fix for each missing
+ part, for example Docker Engine and kind, which are not packages of the
+ distribution.

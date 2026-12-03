@@ -1,0 +1,38 @@
+# The names of the relations of packaging.yaml (a file of each component) in
+# the distributions that the site builds for. pk-site package writes the
+# Depends and Recommends of the .deb and the Requires and Recommends of the
+# .rpm from it. A component of platform-kit needs no line: its name is the
+# name of its package.
+#
+#   <name of packaging.yaml>:
+#     deb: {name: <package>}                 the same name on amd64 and arm64
+#     deb: {amd64: <package>, arm64: <package>}
+#     rpm: ...                               the same for Fedora
+#     epoch: <n>                             the epoch of the versions in the distribution
+#
+# Debian and Ubuntu have the same names. Fedora gives QEMU the epoch 2, and
+# Debian gives it the epoch 1.
+qemu-system:
+  deb: {amd64: qemu-system-x86, arm64: qemu-system-arm, epoch: 1}
+  rpm: {amd64: qemu-system-x86-core, arm64: qemu-system-aarch64-core, epoch: 2}
+qemu-img:
+  deb: {name: qemu-utils, epoch: 1}
+  rpm: {name: qemu-img, epoch: 2}
+uefi-firmware:
+  deb: {amd64: ovmf, arm64: qemu-efi-aarch64}
+  rpm: {amd64: edk2-ovmf, arm64: edk2-aarch64}
+iproute:
+  deb: {name: iproute2}
+  rpm: {name: iproute}
+iptables:
+  deb: {name: iptables}
+  rpm: {name: iptables}
+sudo:
+  deb: {name: sudo}
+  rpm: {name: sudo}
+curl:
+  deb: {name: curl}
+  rpm: {name: curl}
+yq:
+  deb: {name: yq}
+  rpm: {name: yq}

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>pk-lab releases</title>
+  <id>https://platform-kit.org/releases/pk-lab/feed.xml</id>
+  <updated>2027-01-20T09:00:00Z</updated>
+  <link href="https://platform-kit.org/releases/pk-lab/feed.xml" rel="self"></link>
+  <link href="https://platform-kit.org/releases/pk-lab/"></link>
+  <author>
+    <name>platform-kit</name>
+    <uri>https://platform-kit.org/</uri>
+  </author>
+  <entry>
+    <title>pk-lab v0.1.2</title>
+    <id>tag:platform-kit.org,2027-01-20:/releases/pk-lab/v0.1.2</id>
+    <link href="https://platform-kit.org/releases/pk-lab/v0.1.2/"></link>
+    <updated>2027-01-20T09:00:00Z</updated>
+    <category term="pk-lab"></category>
+    <summary>The lab file needs a name for each network.</summary>
+    <content type="html">&lt;p&gt;This release changes the lab file. The steps are in &amp;quot;Before you upgrade&amp;quot;.&lt;/p&gt;&#xA;&lt;h3&gt;Before you upgrade&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Give each network of the lab file a &lt;code&gt;name&lt;/code&gt;. &lt;a href=&#34;https://lab.platform-kit.org/reference/lab-file/&#34;&gt;Lab file&lt;/a&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h3&gt;New&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;code&gt;pk-lab status&lt;/code&gt; shows the address of each BMC.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;All changes: &lt;a href=&#34;https://github.com/platform-kit-org/lab/compare/v0.1.1...v0.1.2&#34;&gt;v0.1.1...v0.1.2&lt;/a&gt;&lt;/p&gt;&#xA;</content>
+  </entry>
+  <entry>
+    <title>pk-lab v0.1.1</title>
+    <id>tag:platform-kit.org,2027-01-05:/releases/pk-lab/v0.1.1</id>
+    <link href="https://platform-kit.org/releases/pk-lab/v0.1.1/"></link>
+    <updated>2027-01-05T09:00:00Z</updated>
+    <category term="pk-lab"></category>
+    <summary>A fix for the start of a machine with two disks.</summary>
+    <content type="html">&lt;p&gt;This release fixes the start of a machine with two disks.&lt;/p&gt;&#xA;&lt;h3&gt;Fixed&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;code&gt;pk-lab up&lt;/code&gt; starts a machine with two disks.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;All changes: &lt;a href=&#34;https://github.com/platform-kit-org/lab/compare/v0.1.0...v0.1.1&#34;&gt;v0.1.0...v0.1.1&lt;/a&gt;&lt;/p&gt;&#xA;</content>
+  </entry>
+  <entry>
+    <title>pk-lab v0.1.0</title>
+    <id>tag:platform-kit.org,2026-12-17:/releases/pk-lab/v0.1.0</id>
+    <link href="https://platform-kit.org/releases/pk-lab/v0.1.0/"></link>
+    <updated>2026-12-17T09:00:00Z</updated>
+    <category term="pk-lab"></category>
+    <summary>A rack on your workstation: a network, UEFI machines and simulated BMCs, from one file.</summary>
+    <content type="html">&lt;p&gt;pk-lab makes a small rack on one Linux workstation from one file: a network, a kind cluster if you need one, and UEFI virtual machines under QEMU. Each machine has a simulated BMC that speaks Redfish.&lt;/p&gt;&#xA;&lt;h3&gt;What you get&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;One program, &lt;code&gt;pk-lab&lt;/code&gt;: doctor, render, up, status, collect, down, reset.&lt;/li&gt;&#xA;&lt;li&gt;Simulated BMCs of three models, and the conformance checks that a BMC client must pass on each.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h3&gt;Limits&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;One lab on one workstation at a time. It needs Docker Engine, QEMU, KVM and root for the network.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;All changes: &lt;a href=&#34;https://github.com/platform-kit-org/lab/commits/v0.1.0&#34;&gt;v0.1.0&lt;/a&gt;&lt;/p&gt;&#xA;</content>
+  </entry>
+  <entry>
+    <title>pk-lab v0.1.0-rc.1</title>
+    <id>tag:platform-kit.org,2026-12-15:/releases/pk-lab/v0.1.0-rc.1</id>
+    <link href="https://platform-kit.org/releases/pk-lab/v0.1.0-rc.1/"></link>
+    <updated>2026-12-15T09:00:00Z</updated>
+    <category term="pk-lab"></category>
+    <category term="pre-release"></category>
+    <summary>A rehearsal of v0.1.0.</summary>
+    <content type="html">&lt;p&gt;A rehearsal of v0.1.0. It has the files of a release.&lt;/p&gt;&#xA;&lt;p&gt;All changes: &lt;a href=&#34;https://github.com/platform-kit-org/lab/commits/v0.1.0-rc.1&#34;&gt;v0.1.0-rc.1&lt;/a&gt;&lt;/p&gt;&#xA;</content>
+  </entry>
+</feed>

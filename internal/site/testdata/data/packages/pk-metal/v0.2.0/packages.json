@@ -1,0 +1,160 @@
+{
+  "format": 1,
+  "component": "pk-metal",
+  "repository": "platform-kit-org/metal",
+  "version": "v0.2.0",
+  "tag": "pkg/pk-metal/v0.2.0",
+  "date": "2027-01-12T11:30:00Z",
+  "site": "51b49577a58315df3a30b5138d07e7e7d8640a8b",
+  "run": "https://github.com/platform-kit-org/site/actions/runs/2/attempts/1",
+  "source": {
+    "archive": "pk-metal_0.2.0_source.tar.gz",
+    "sha256": "b56c116ba55b4e13e3db292e6ad239395a22e3e191d3594e70623e83fc00654e",
+    "commit": "06685f9a373850cc5394731df31b7da8184f7170"
+  },
+  "verify": {
+    "date": "2027-01-12T11:30:00Z",
+    "workflow": "platform-kit-org/kit/.github/workflows/release.yml@3f2a9c1b8e4d5f60718293a4b5c6d7e8f9012345",
+    "signature": "0F1E2D3C4B5A69788796A5B45C2E0B719A44D3F8",
+    "release_attestation": true
+  },
+  "deb": {
+    "version": "0.2.0-1",
+    "image": "debian:latest",
+    "system": "Debian 13",
+    "go": "go1.27.3",
+    "go_from": "go.dev",
+    "lint": "lintian with the profiles debian and ubuntu: no error, no warning."
+  },
+  "rpm": {
+    "version": "0.2.0-1.fc45",
+    "image": "fedora:latest",
+    "system": "Fedora 45",
+    "go": "go1.27.3",
+    "go_from": "Fedora",
+    "lint": "rpmlint: no error."
+  },
+  "signing": "7E3F11AA22BB33CC44DD55EE8D4176A0E2C91B35",
+  "files": [
+    {
+      "name": "pk-metal_0.2.0-1_amd64.deb",
+      "kind": "deb",
+      "arch": "amd64",
+      "size": 14200000,
+      "sha256": "3a60182056c65995ceaefcef03b8fac6f670cdac965388f15dd87b7f78e16039"
+    },
+    {
+      "name": "pk-metal_0.2.0-1_arm64.deb",
+      "kind": "deb",
+      "arch": "arm64",
+      "size": 13000000,
+      "sha256": "67908a462e0e27e4c5b9ce564b9813c92c7ccd4b67d65dd72c2da0a4dcd42c31"
+    },
+    {
+      "name": "pk-metal-0.2.0-1.fc45.x86_64.rpm",
+      "kind": "rpm",
+      "arch": "amd64",
+      "size": 14400000,
+      "sha256": "e20cc6774aa9a6ac19cae77d865ee3de1cc7438d96a5ece5c34c3282e369a3ee"
+    },
+    {
+      "name": "pk-metal-0.2.0-1.fc45.aarch64.rpm",
+      "kind": "rpm",
+      "arch": "arm64",
+      "size": 13100000,
+      "sha256": "bd07dd2e9ddc998f82cd53c4c5a4fc2826c99ed6dbba2230be0e93de0708a396"
+    },
+    {
+      "name": "pk-metal_0.2.0-1.dsc",
+      "kind": "dsc",
+      "size": 2000,
+      "sha256": "bc3b562a53b20f1b50db05269c2e5c053a2e06eadec407eb84809eef47f37079"
+    },
+    {
+      "name": "pk-metal_0.2.0.orig.tar.gz",
+      "kind": "orig",
+      "size": 11000000,
+      "sha256": "76788223b26a45ce479c7df2e673643c697947ad8ab62fa76e5181629be87ab1"
+    },
+    {
+      "name": "pk-metal_0.2.0-1.debian.tar.xz",
+      "kind": "debian",
+      "size": 4000,
+      "sha256": "5c2e48353ad8440e78cd25dca862b17e41cf5cb000b6715ee515002042ed7a5f"
+    },
+    {
+      "name": "pk-metal-0.2.0-1.fc45.src.rpm",
+      "kind": "srpm",
+      "size": 11000000,
+      "sha256": "1483a6785d8008a6bd3d1ba4a46261180bbc95506f94ac738860bc5be7a6e17f"
+    },
+    {
+      "name": "SHA256SUMS",
+      "kind": "sums",
+      "size": 1000,
+      "sha256": "e6351d3766186d2b4d187ee3c1613bf7516a35fd9b3207d9bf72fc7c2576e076"
+    },
+    {
+      "name": "SHA256SUMS.asc",
+      "kind": "signature",
+      "size": 900,
+      "sha256": "f15cd713d1260f5491234c46bdc2aae0a9ff95a23777cac1a556eff63a37c09e"
+    },
+    {
+      "name": "pk-metal_0.2.0_packages.sigstore.json",
+      "kind": "provenance",
+      "size": 9000,
+      "sha256": "3ca7e313b2ecfa8faf58ed2c92beb329b6bbf5b1de7fd31c09b67d025e5ec39c"
+    }
+  ],
+  "tests": [
+    {
+      "system": "Fedora 45",
+      "image": "fedora:latest",
+      "arch": "amd64",
+      "package": "pk-metal-0.2.0-1.fc45",
+      "output": "pk-metal v0.2.0 (06685f9a3738) go1.27.3 linux/amd64",
+      "passed": true
+    },
+    {
+      "system": "Debian 13",
+      "image": "debian:latest",
+      "arch": "amd64",
+      "package": "pk-metal 0.2.0-1",
+      "output": "pk-metal v0.2.0 (06685f9a3738) go1.27.3 linux/amd64",
+      "passed": true
+    },
+    {
+      "system": "Ubuntu 26.04",
+      "image": "ubuntu:26.04",
+      "arch": "amd64",
+      "package": "pk-metal 0.2.0-1",
+      "output": "pk-metal v0.2.0 (06685f9a3738) go1.27.3 linux/amd64",
+      "passed": true
+    },
+    {
+      "system": "Fedora 45",
+      "image": "fedora:latest",
+      "arch": "arm64",
+      "package": "pk-metal-0.2.0-1.fc45",
+      "output": "pk-metal v0.2.0 (06685f9a3738) go1.27.3 linux/arm64",
+      "passed": true
+    },
+    {
+      "system": "Debian 13",
+      "image": "debian:latest",
+      "arch": "arm64",
+      "package": "pk-metal 0.2.0-1",
+      "output": "pk-metal v0.2.0 (06685f9a3738) go1.27.3 linux/arm64",
+      "passed": true
+    },
+    {
+      "system": "Ubuntu 26.04",
+      "image": "ubuntu:26.04",
+      "arch": "arm64",
+      "package": "pk-metal 0.2.0-1",
+      "output": "pk-metal v0.2.0 (06685f9a3738) go1.27.3 linux/arm64",
+      "passed": true
+    }
+  ]
+}

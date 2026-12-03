@@ -1,0 +1,71 @@
+---
+// The jobs of a workflow as a diagram: one column for each level of needs, an
+// arrow for each need that no other need implies. The data comes from
+// docs/src/data/generated/*.json, so the diagram is the workflow file, not a
+// drawing that can get old. A job in an environment has the accent color.
+import Figure from '@platform-kit/docs/components/diagram/Figure.astro';
+import Box from '@platform-kit/docs/components/diagram/Box.astro';
+import Edge from '@platform-kit/docs/components/diagram/Edge.astro';
+import release from '../data/generated/release-workflow.json';
+import packages from '../data/generated/packages-workflow.json';
+
+interface Props {
+  workflow: 'release-workflow' | 'packages-workflow';
+  title: string;
+  caption?: string;
+}
+const { workflow, title, caption } = Astro.props;
+const w = { 'release-workflow': release, 'packages-workflow': packages }[workflow];
+
+const bw = 86; // the width of a box
+const bh = 40;
+const gap = 26; // between two columns
+const rowGap = 14;
+const pad = 14;
+
+// The row of a job: the place among the jobs of its level, in file order.
+const seen: Record<number, number> = {};
+const place = new Map<string, { x: number; y: number }>();
+for (const j of w.jobs) {
+  const row = seen[j.level] ?? 0;
+  seen[j.level] = row + 1;
+  place.set(j.id, { x: pad + j.level * (bw + gap), y: pad + row * (bh + rowGap) });
+}
+const columns = Math.max(...w.jobs.map((j) => j.level)) + 1;
+const rows = Math.max(...Object.values(seen));
+const grid = pad + rows * (bh + rowGap) - rowGap;
+
+// An arrow between two neighbor columns is one elbow. A longer arrow runs below
+// the boxes, in a lane of its own, so that it crosses no box.
+const lane: Array<{ from: string; to: string }> = [];
+const edges = w.jobs.flatMap((j) => j.after.map((a) => ({ from: a, to: j.id })));
+const fromTo = edges.map((e) => {
+  const a = place.get(e.from)!;
+  const b = place.get(e.to)!;
+  const long = (b.x - a.x) / (bw + gap) > 1;
+  let points: [number, number][];
+  if (!long) {
+    const mid = b.x - gap / 2;
+    points = [[a.x + bw, a.y + bh / 2], [mid, a.y + bh / 2], [mid, b.y + bh / 2], [b.x, b.y + bh / 2]];
+  } else {
+    lane.push(e);
+    const y = grid + 10 + lane.length * 8;
+    const out = a.x + bw + gap / 2 - (lane.length - 1) * 3;
+    const into = b.x - gap / 2 + (lane.length - 1) * 3;
+    points = [[a.x + bw, a.y + bh / 2], [out, a.y + bh / 2], [out, y], [into, y], [into, b.y + bh / 2], [b.x, b.y + bh / 2]];
+  }
+  return { ...e, points };
+});
+const width = pad * 2 + columns * bw + (columns - 1) * gap;
+const height = grid + pad + (lane.length > 0 ? 10 + lane.length * 8 : 0);
+---
+
+<Figure title={title} caption={caption} width={width} height={height} wide>
+  {edges.length > 0 && fromTo.map((e) => <Edge points={e.points} />)}
+  {w.jobs.map((j) => {
+    const p = place.get(j.id)!;
+    return (
+      <Box x={p.x} y={p.y} w={bw} h={bh} label={j.id} sub={j.environment || undefined} variant={j.environment ? 'accent' : undefined} mono />
+    );
+  })}
+</Figure>

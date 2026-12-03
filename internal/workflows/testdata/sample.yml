@@ -1,0 +1,78 @@
+# A sample workflow for the tests.
+name: sample
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: The version, for example v0.2.0.
+        type: string
+        default: ""
+      publish:
+        description: Publish the release.
+        type: boolean
+        default: false
+    secrets:
+      token:
+        required: false
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * *"
+    - cron: "41 5 * * 1"
+  push:
+    branches: [main]
+  pull_request:
+    paths: [docs/**]
+
+permissions: {}
+
+jobs:
+  plan:
+    name: plan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # the runs of ci
+    steps:
+      - run: echo "$TOKEN"
+        env:
+          TOKEN: ${{ github.token }}
+
+  build:
+    needs: plan
+    if: ${{ inputs.publish }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ${{ fromJSON(needs.plan.outputs.releases) }}
+        format: [deb, rpm]
+        include:
+          - format: deb
+    name: build ${{ matrix.format }}
+    steps:
+      - run: echo "$FPR"
+        env:
+          FPR: ${{ vars.SIGNING_FINGERPRINT }}
+
+  sign:
+    name: sign and publish
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    environment:
+      name: release
+      url: ${{ steps.deploy.outputs.url }}
+    permissions: write-all
+    steps:
+      - run: echo
+        env:
+          KEY: ${{ secrets.SIGNING_KEY }}
+          PASS: ${{ secrets.SIGNING_PASSPHRASE }}
+          AGAIN: ${{ secrets.SIGNING_KEY }}
+
+  notify:
+    needs: sign
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - run: echo

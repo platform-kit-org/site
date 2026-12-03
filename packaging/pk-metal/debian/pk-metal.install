@@ -1,0 +1,4 @@
+_build/pk-metal usr/bin
+_build/completions/bash/pk-metal usr/share/bash-completion/completions
+_build/completions/zsh/_pk-metal usr/share/zsh/vendor-completions
+_build/completions/fish/pk-metal.fish usr/share/fish/vendor_completions.d

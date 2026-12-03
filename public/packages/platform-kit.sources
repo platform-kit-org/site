@@ -1,0 +1,8 @@
+# The APT repository of platform-kit, channel testing.
+# Install: https://platform-kit.org/packages/
+Types: deb
+URIs: https://platform-kit.org/packages/deb
+Suites: testing
+Components: main
+Architectures: amd64 arm64
+Signed-By: /etc/apt/keyrings/platform-kit.asc

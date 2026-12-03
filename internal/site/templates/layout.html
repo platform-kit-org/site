@@ -1,0 +1,41 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}}</title>
+  <meta name="description" content="{{.Description}}">
+{{- if .Redirect}}
+  <meta http-equiv="refresh" content="0; url={{.Root}}{{.Redirect}}">
+{{- end}}
+  <link rel="icon" href="{{.Root}}favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{{.Root}}site.css">
+{{- if .Script}}
+  <script src="{{.Root}}releases.js" defer></script>
+{{- end}}
+</head>
+<body>
+  <header class="pk-header">
+    <a class="pk-brand" href="{{.Home}}">platform-kit</a>
+    <nav class="pk-nav" aria-label="Components">
+{{- range .Catalog.Components}}
+      <a href="{{.Site}}">{{.Name}}</a>
+{{- end}}
+      <a href="{{.Root}}releases/"{{if eq .Current "releases/"}} aria-current="page"{{end}}>releases</a>
+      <a href="{{.Root}}packages/"{{if eq .Current "packages/"}} aria-current="page"{{end}}>packages</a>
+      <a href="{{.Root}}docs/">docs</a>
+      <a class="pk-nav-org" href="https://github.com/platform-kit-org">GitHub</a>
+    </nav>
+  </header>
+  <main class="pk-main">
+{{- template "main" .}}
+  </main>
+  <footer class="pk-footer">
+    <nav class="pk-legal" aria-label="Legal">
+      <a href="{{.Root}}legal-notice/"{{if eq .Current "legal-notice/"}} aria-current="page"{{end}}>Legal notice</a>
+      <a href="{{.Root}}privacy/"{{if eq .Current "privacy/"}} aria-current="page"{{end}}>Privacy policy</a>
+    </nav>
+  </footer>
+</body>
+</html>
+{{end}}

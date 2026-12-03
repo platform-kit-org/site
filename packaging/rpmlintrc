@@ -1,0 +1,7 @@
+# The filters of rpmlint for the packages of the site. Each filter says why.
+# rpmlint still fails on each error that no filter names.
+
+# The programs are static on purpose (CGO_ENABLED=0), like the programs of
+# the releases: all Go modules are in the program, at the versions that the
+# release tested.
+addFilter(r"statically-linked-binary /usr/bin/pk-[a-z]+$")
