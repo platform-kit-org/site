@@ -22,31 +22,28 @@ The primary key and its fingerprint do not change. Users keep the same fingerpri
 
 ## Steps
 
-1. Open a temporary keyring and import the primary key.
+1. Open a temporary keyring and import the primary key from its backup. GnuPG asks for the passphrase of the backup.
 
    ```sh
    export GNUPGHOME=$(mktemp -d)
-   gpg --import platform-kit-primary.asc
-   gpg --list-keys --with-subkey-fingerprints
+   chmod 700 "$GNUPGHOME"
+   gpg --decrypt platform-kit-primary.asc.gpg | gpg --batch --import
+   fpr=$(gpg --list-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')
+   pkg=$(gh variable get PK_PACKAGES_SIGNING_FINGERPRINT --env github-pages -R platform-kit-org/site)
+   rel=$(gh variable get PK_RELEASE_SIGNING_FINGERPRINT -R platform-kit-org/site)
+   gpg --list-keys --list-options show-unusable-subkeys --with-subkey-fingerprints
    ```
 
-   Write down the fingerprint of the primary key, `<primary>`, and of each subkey.
+   The variables of the site name the subkeys in use. The list must show `$pkg` and `$rel` as subkeys.
+   Use the same shell for all steps: the commands use `GNUPGHOME`, `fpr`, `pkg` and `rel`.
 
-2. Extend the first subkey for 2 years. Do the same for the second subkey.
+2. Extend the two subkeys for 2 years. GnuPG asks for the passphrase of the key.
 
    ```sh
-   gpg --edit-key <primary>
-   gpg> key 1
-   gpg> expire
-   gpg> 2y
-   gpg> key 1
-   gpg> key 2
-   gpg> expire
-   gpg> 2y
-   gpg> save
+   gpg --quick-set-expire "$fpr" 2y "$pkg" "$rel"
    ```
 
-   The command `key 1` selects a subkey. A second `key 1` clears the selection.
+   The command also extends a subkey that has expired.
 
 3. Check the new dates.
 
@@ -57,15 +54,15 @@ The primary key and its fingerprint do not change. Users keep the same fingerpri
 4. Export the public key.
 
    ```sh
-   gpg --armor --export <primary> > platform-kit.asc
+   gpg --armor --export "$fpr" > platform-kit.asc
    ```
 
 5. Put the file at `packaging/keys/platform-kit.asc` in the site repository, in a pull request. Merge it.
 6. Export each secret subkey. The `!` after the fingerprint exports that subkey only.
 
    ```sh
-   gpg --armor --export-secret-subkeys '<package subkey>!' > package-subkey.asc
-   gpg --armor --export-secret-subkeys '<release subkey>!' > release-subkey.asc
+   gpg --armor --export-secret-subkeys "$pkg"'!' > package-subkey.asc
+   gpg --armor --export-secret-subkeys "$rel"'!' > release-subkey.asc
    ```
 
 7. Replace the secrets. The extension changes the public part of each subkey, so the old secret has the old date.

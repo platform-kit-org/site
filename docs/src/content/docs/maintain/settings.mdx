@@ -85,10 +85,13 @@ Two signing subkeys do the work: the package subkey and the release subkey. Each
    ```sh
    gpg --quick-add-key "$fpr" rsa4096 sign 2y
    gpg --quick-add-key "$fpr" rsa4096 sign 2y
+   pkg=$(gpg --list-keys --with-colons --with-subkey-fingerprints "$fpr" | awk -F: '$1 == "sub" { n++; next } $1 == "fpr" && n == 1 { print $10; exit }')
+   rel=$(gpg --list-keys --with-colons --with-subkey-fingerprints "$fpr" | awk -F: '$1 == "sub" { n++; next } $1 == "fpr" && n == 2 { print $10; exit }')
    gpg --list-keys --with-subkey-fingerprints
    ```
 
-   The first subkey is the package subkey. The second is the release subkey. Write down both fingerprints.
+   The first subkey is the package subkey (`$pkg`). The second is the release subkey (`$rel`). Write down both fingerprints.
+   The commands of sections 2, 4 and 5 use the variables `GNUPGHOME`, `fpr`, `pkg` and `rel`. Use the same shell for these sections.
 
 4. Check that the key has no SHA-1 self-signature. Debian 13 refuses such a key.
 
@@ -104,14 +107,25 @@ Two signing subkeys do the work: the package subkey and the release subkey. Each
    gpg --armor --export-secret-keys "$fpr" | gpg --symmetric --armor -o platform-kit-primary.asc.gpg
    ```
 
-   Test the backup: import it in a new keyring and list the key.
+   Test the backup in a new keyring. GnuPG asks for the passphrase of the backup, then for the passphrase of the key.
+
+   ```sh
+   check=$(mktemp -d); chmod 700 "$check"
+   gpg --decrypt platform-kit-primary.asc.gpg | GNUPGHOME=$check gpg --batch --import
+   GNUPGHOME=$check gpg --list-secret-keys --with-subkey-fingerprints
+   GNUPGHOME=$check gpg --quick-set-expire "$fpr" 2y '*'
+   GNUPGHOME=$check gpgconf --kill gpg-agent; rm -rf "$check"
+   ```
+
+   The list must show `sec` with the fingerprint `$fpr`, and two `ssb` lines with `$pkg` and `$rel`. `sec#` means that the backup has no secret part of the primary key.
+   The third command uses the primary key: it sets the expiry of the subkeys again, in the new keyring only. It must not fail.
 
 6. Export the public key, and each subkey with its secret part. The `!` exports that subkey only.
 
    ```sh
    gpg --armor --export "$fpr" > platform-kit.asc
-   gpg --armor --export-secret-subkeys '<package subkey>!' > package-subkey.asc
-   gpg --armor --export-secret-subkeys '<release subkey>!' > release-subkey.asc
+   gpg --armor --export-secret-subkeys "$pkg"'!' > package-subkey.asc
+   gpg --armor --export-secret-subkeys "$rel"'!' > release-subkey.asc
    ```
 
 7. Put the public key in the site repository at `packaging/keys/platform-kit.asc`, in a pull request. The site publishes it at `https://platform-kit.org/packages/platform-kit.asc`.
@@ -166,7 +180,7 @@ The job "approve and publish" waits for you in this environment. Only runs of `m
    ```sh
    gh secret set PK_RELEASE_SIGNING_KEY --env release -R "$repo" < release-subkey.asc
    gh secret set PK_RELEASE_SIGNING_PASSPHRASE --env release -R "$repo"
-   gh variable set PK_RELEASE_SIGNING_FINGERPRINT --env release -R "$repo" --body '<release subkey>'
+   gh variable set PK_RELEASE_SIGNING_FINGERPRINT --env release -R "$repo" --body "$rel"
    ```
 
    The second command asks for the passphrase. Skip it when the subkey has no passphrase.
@@ -196,13 +210,13 @@ The jobs `sign`, `vex`, `build` and `deploy` use it.
    ```sh
    gh secret set PK_PACKAGES_SIGNING_KEY --env github-pages -R "$repo" < package-subkey.asc
    gh secret set PK_PACKAGES_SIGNING_PASSPHRASE --env github-pages -R "$repo"
-   gh variable set PK_PACKAGES_SIGNING_FINGERPRINT --env github-pages -R "$repo" --body '<package subkey>'
+   gh variable set PK_PACKAGES_SIGNING_FINGERPRINT --env github-pages -R "$repo" --body "$pkg"
    ```
 
 3. Add the fingerprint of the release subkey as a variable of the repository.
 
    ```sh
-   gh variable set PK_RELEASE_SIGNING_FINGERPRINT -R "$repo" --body '<release subkey>'
+   gh variable set PK_RELEASE_SIGNING_FINGERPRINT -R "$repo" --body "$rel"
    ```
 
 4. Set the source of GitHub Pages to "GitHub Actions". The custom domain is `platform-kit.org`.
@@ -221,6 +235,7 @@ The jobs `sign`, `vex`, `build` and `deploy` use it.
 ## 6. Make the rulesets
 
 A ruleset on tags keeps a tag safe. A ruleset on the branch `vex` keeps the VEX history complete.
+A ruleset on `main` sends each change through a pull request.
 A ruleset applies to the repository where you make it.
 
 1. Protect the tags `v*` in `kit`, `lab` and `metal`. Nobody can move or delete a tag.
@@ -245,7 +260,34 @@ A ruleset applies to the repository where you make it.
      gh api -X POST "repos/platform-kit-org/site/rulesets" --input -
    ```
 
-4. Optional: add the check `title and text` to the checks that the ruleset of `main` needs. It checks the text of each pull request.
+4. Make the ruleset `main` in `kit`, `lab`, `metal` and `site`. Each change of `main` goes through a pull request. A change of `.github/` needs the review of the code owner (section 7).
+   In `kit`, the ruleset also needs the check `title and text`. It checks the text of each pull request. Only `kit` has the workflow `pr-text`.
+
+   ```sh
+   rules='[{"type":"deletion"},{"type":"non_fast_forward"},
+   {"type":"pull_request","parameters":{"required_approving_review_count":0,"require_code_owner_review":true,
+   "dismiss_stale_reviews_on_push":false,"require_last_push_approval":false,"required_review_thread_resolution":false}}]'
+   check='{"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":false,
+   "required_status_checks":[{"context":"title and text"}]}}'
+   ruleset() {
+     jq -n --argjson rules "$1" '{name: "main", target: "branch", enforcement: "active",
+       conditions: {ref_name: {include: ["~DEFAULT_BRANCH"], exclude: []}}, rules: $rules,
+       bypass_actors: [{actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "pull_request"}]}'
+   }
+   for repo in kit lab metal site; do
+     body=$(ruleset "$rules")
+     [ "$repo" != kit ] || body=$(ruleset "$(jq -c ". + [$check]" <<<"$rules")")
+     id=$(gh api "repos/platform-kit-org/$repo/rulesets" --jq '.[] | select(.target == "branch" and .name == "main") | .id')
+     if [ -n "$id" ]; then
+       gh api -X PUT "repos/platform-kit-org/$repo/rulesets/$id" --input - <<<"$body"
+     else
+       gh api -X POST "repos/platform-kit-org/$repo/rulesets" --input - <<<"$body"
+     fi
+   done
+   ```
+
+   The loop updates a ruleset `main` that exists, and makes it where it does not exist. A pull request that does not change `.github/` needs no review. No workflow pushes to `main`.
+   The role 5 is `Repository admin`. It can bypass the ruleset, for pull requests only (section 7).
 
 ## 7. Add CODEOWNERS for the workflows
 
@@ -256,8 +298,8 @@ A change of a workflow can read a secret of an environment. So a change of `.git
 /.github/ @dennisklein
 ```
 
-1. In the ruleset of `main`, set the review by code owners to on.
-2. Add the role `Repository admin` to the bypass list of the ruleset, for pull requests only. You cannot approve your own pull request, so without the bypass you cannot merge a change of `.github/`.
+1. The ruleset `main` of section 6, step 4, needs the review by code owners.
+2. The role `Repository admin` is in the bypass list of the ruleset `main`, for pull requests only. You cannot approve your own pull request, so without the bypass you cannot merge a change of `.github/`.
 
 ## 8. Make the package of the image public
 
