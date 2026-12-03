@@ -22,11 +22,12 @@ The primary key and its fingerprint do not change. Users keep the same fingerpri
 
 ## Steps
 
-1. Open a temporary keyring and import the primary key.
+1. Open a temporary keyring and import the primary key from its backup. GnuPG asks for the passphrase of the backup.
 
    ```sh
    export GNUPGHOME=$(mktemp -d)
-   gpg --import platform-kit-primary.asc
+   chmod 700 "$GNUPGHOME"
+   gpg --decrypt platform-kit-primary.asc.gpg | gpg --batch --import
    gpg --list-keys --with-subkey-fingerprints
    ```
 
