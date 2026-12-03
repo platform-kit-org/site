@@ -235,6 +235,7 @@ The jobs `sign`, `vex`, `build` and `deploy` use it.
 ## 6. Make the rulesets
 
 A ruleset on tags keeps a tag safe. A ruleset on the branch `vex` keeps the VEX history complete.
+A ruleset on `main` sends each change through a pull request.
 A ruleset applies to the repository where you make it.
 
 1. Protect the tags `v*` in `kit`, `lab` and `metal`. Nobody can move or delete a tag.
@@ -259,7 +260,34 @@ A ruleset applies to the repository where you make it.
      gh api -X POST "repos/platform-kit-org/site/rulesets" --input -
    ```
 
-4. Optional: add the check `title and text` to the checks that the ruleset of `main` needs. It checks the text of each pull request.
+4. Make the ruleset `main` in `kit`, `lab`, `metal` and `site`. Each change of `main` goes through a pull request. A change of `.github/` needs the review of the code owner (section 7).
+   In `kit`, the ruleset also needs the check `title and text`. It checks the text of each pull request. Only `kit` has the workflow `pr-text`.
+
+   ```sh
+   rules='[{"type":"deletion"},{"type":"non_fast_forward"},
+   {"type":"pull_request","parameters":{"required_approving_review_count":0,"require_code_owner_review":true,
+   "dismiss_stale_reviews_on_push":false,"require_last_push_approval":false,"required_review_thread_resolution":false}}]'
+   check='{"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":false,
+   "required_status_checks":[{"context":"title and text"}]}}'
+   ruleset() {
+     jq -n --argjson rules "$1" '{name: "main", target: "branch", enforcement: "active",
+       conditions: {ref_name: {include: ["~DEFAULT_BRANCH"], exclude: []}}, rules: $rules,
+       bypass_actors: [{actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "pull_request"}]}'
+   }
+   for repo in kit lab metal site; do
+     body=$(ruleset "$rules")
+     [ "$repo" != kit ] || body=$(ruleset "$(jq -c ". + [$check]" <<<"$rules")")
+     id=$(gh api "repos/platform-kit-org/$repo/rulesets" --jq '.[] | select(.target == "branch" and .name == "main") | .id')
+     if [ -n "$id" ]; then
+       gh api -X PUT "repos/platform-kit-org/$repo/rulesets/$id" --input - <<<"$body"
+     else
+       gh api -X POST "repos/platform-kit-org/$repo/rulesets" --input - <<<"$body"
+     fi
+   done
+   ```
+
+   The loop updates a ruleset `main` that exists, and makes it where it does not exist. A pull request that does not change `.github/` needs no review. No workflow pushes to `main`.
+   The role 5 is `Repository admin`. It can bypass the ruleset, for pull requests only (section 7).
 
 ## 7. Add CODEOWNERS for the workflows
 
@@ -270,8 +298,8 @@ A change of a workflow can read a secret of an environment. So a change of `.git
 /.github/ @dennisklein
 ```
 
-1. In the ruleset of `main`, set the review by code owners to on.
-2. Add the role `Repository admin` to the bypass list of the ruleset, for pull requests only. You cannot approve your own pull request, so without the bypass you cannot merge a change of `.github/`.
+1. The ruleset `main` of section 6, step 4, needs the review by code owners.
+2. The role `Repository admin` is in the bypass list of the ruleset `main`, for pull requests only. You cannot approve your own pull request, so without the bypass you cannot merge a change of `.github/`.
 
 ## 8. Make the package of the image public
 
