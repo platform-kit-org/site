@@ -107,7 +107,18 @@ Two signing subkeys do the work: the package subkey and the release subkey. Each
    gpg --armor --export-secret-keys "$fpr" | gpg --symmetric --armor -o platform-kit-primary.asc.gpg
    ```
 
-   Test the backup: import it in a new keyring and list the key.
+   Test the backup in a new keyring. GnuPG asks for the passphrase of the backup, then for the passphrase of the key.
+
+   ```sh
+   check=$(mktemp -d); chmod 700 "$check"
+   gpg --decrypt platform-kit-primary.asc.gpg | GNUPGHOME=$check gpg --batch --import
+   GNUPGHOME=$check gpg --list-secret-keys --with-subkey-fingerprints
+   GNUPGHOME=$check gpg --quick-set-expire "$fpr" 2y '*'
+   GNUPGHOME=$check gpgconf --kill gpg-agent; rm -rf "$check"
+   ```
+
+   The list must show `sec` with the fingerprint `$fpr`, and two `ssb` lines with `$pkg` and `$rel`. `sec#` means that the backup has no secret part of the primary key.
+   The third command uses the primary key: it sets the expiry of the subkeys again, in the new keyring only. It must not fail.
 
 6. Export the public key, and each subkey with its secret part. The `!` exports that subkey only.
 
