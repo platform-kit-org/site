@@ -32,34 +32,34 @@ Revoke only the subkey that leaked. The other subkey and the primary key stay.
 3. Revoke the subkey. Choose the reason `Key has been compromised`.
 
    ```sh
-   gpg --edit-key <primary>
+   gpg --edit-key "$fpr"
    gpg> key 1
    gpg> revkey
    gpg> save
    ```
 
-4. Make a new subkey of the same kind: RSA, 4096 bits, only for signing, with an expiry of 2 years.
+   `key 1` selects the first subkey of the list, `key 2` the second. Select the subkey with the fingerprint that leaked: `$pkg` or `$rel`.
+
+4. Make a new subkey of the same kind: RSA, 4096 bits, only for signing, with an expiry of 2 years. The new subkey is the last subkey of the key.
 
    ```sh
-   gpg --edit-key <primary>
-   gpg> addkey
-   gpg> save
+   gpg --quick-add-key "$fpr" rsa4096 sign 2y
+   new=$(gpg --list-keys --with-colons --with-subkey-fingerprints "$fpr" | awk -F: '$1 == "sub" { s = 1; next } $1 == "fpr" && s { f = $10; s = 0 } END { print f }')
+   gpg --list-keys --with-subkey-fingerprints
    ```
-
-   Choose "RSA (sign only)", `4096` and `2y`.
 
 5. Export the public key, and publish it in a pull request to the site repository at `packaging/keys/platform-kit.asc`.
 
    ```sh
-   gpg --armor --export <primary> > platform-kit.asc
+   gpg --armor --export "$fpr" > platform-kit.asc
    ```
 
 6. Export the new secret subkey and put it in the environment. Set the new fingerprint of the subkey in the variable.
 
    ```sh
-   gpg --armor --export-secret-subkeys '<new subkey>!' > new-subkey.asc
+   gpg --armor --export-secret-subkeys "$new"'!' > new-subkey.asc
    gh secret set PK_PACKAGES_SIGNING_KEY --env github-pages -R platform-kit-org/site < new-subkey.asc
-   gh variable set PK_PACKAGES_SIGNING_FINGERPRINT --env github-pages -R platform-kit-org/site --body '<new subkey>'
+   gh variable set PK_PACKAGES_SIGNING_FINGERPRINT --env github-pages -R platform-kit-org/site --body "$new"
    shred -u new-subkey.asc
    ```
 

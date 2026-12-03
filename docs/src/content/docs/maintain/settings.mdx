@@ -85,10 +85,13 @@ Two signing subkeys do the work: the package subkey and the release subkey. Each
    ```sh
    gpg --quick-add-key "$fpr" rsa4096 sign 2y
    gpg --quick-add-key "$fpr" rsa4096 sign 2y
+   pkg=$(gpg --list-keys --with-colons --with-subkey-fingerprints "$fpr" | awk -F: '$1 == "sub" { n++; next } $1 == "fpr" && n == 1 { print $10; exit }')
+   rel=$(gpg --list-keys --with-colons --with-subkey-fingerprints "$fpr" | awk -F: '$1 == "sub" { n++; next } $1 == "fpr" && n == 2 { print $10; exit }')
    gpg --list-keys --with-subkey-fingerprints
    ```
 
-   The first subkey is the package subkey. The second is the release subkey. Write down both fingerprints.
+   The first subkey is the package subkey (`$pkg`). The second is the release subkey (`$rel`). Write down both fingerprints.
+   The commands of sections 2, 4 and 5 use the variables `GNUPGHOME`, `fpr`, `pkg` and `rel`. Use the same shell for these sections.
 
 4. Check that the key has no SHA-1 self-signature. Debian 13 refuses such a key.
 
@@ -110,8 +113,8 @@ Two signing subkeys do the work: the package subkey and the release subkey. Each
 
    ```sh
    gpg --armor --export "$fpr" > platform-kit.asc
-   gpg --armor --export-secret-subkeys '<package subkey>!' > package-subkey.asc
-   gpg --armor --export-secret-subkeys '<release subkey>!' > release-subkey.asc
+   gpg --armor --export-secret-subkeys "$pkg"'!' > package-subkey.asc
+   gpg --armor --export-secret-subkeys "$rel"'!' > release-subkey.asc
    ```
 
 7. Put the public key in the site repository at `packaging/keys/platform-kit.asc`, in a pull request. The site publishes it at `https://platform-kit.org/packages/platform-kit.asc`.
@@ -166,7 +169,7 @@ The job "approve and publish" waits for you in this environment. Only runs of `m
    ```sh
    gh secret set PK_RELEASE_SIGNING_KEY --env release -R "$repo" < release-subkey.asc
    gh secret set PK_RELEASE_SIGNING_PASSPHRASE --env release -R "$repo"
-   gh variable set PK_RELEASE_SIGNING_FINGERPRINT --env release -R "$repo" --body '<release subkey>'
+   gh variable set PK_RELEASE_SIGNING_FINGERPRINT --env release -R "$repo" --body "$rel"
    ```
 
    The second command asks for the passphrase. Skip it when the subkey has no passphrase.
@@ -196,13 +199,13 @@ The jobs `sign`, `vex`, `build` and `deploy` use it.
    ```sh
    gh secret set PK_PACKAGES_SIGNING_KEY --env github-pages -R "$repo" < package-subkey.asc
    gh secret set PK_PACKAGES_SIGNING_PASSPHRASE --env github-pages -R "$repo"
-   gh variable set PK_PACKAGES_SIGNING_FINGERPRINT --env github-pages -R "$repo" --body '<package subkey>'
+   gh variable set PK_PACKAGES_SIGNING_FINGERPRINT --env github-pages -R "$repo" --body "$pkg"
    ```
 
 3. Add the fingerprint of the release subkey as a variable of the repository.
 
    ```sh
-   gh variable set PK_RELEASE_SIGNING_FINGERPRINT -R "$repo" --body '<release subkey>'
+   gh variable set PK_RELEASE_SIGNING_FINGERPRINT -R "$repo" --body "$rel"
    ```
 
 4. Set the source of GitHub Pages to "GitHub Actions". The custom domain is `platform-kit.org`.
