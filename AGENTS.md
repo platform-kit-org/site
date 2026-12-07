@@ -73,6 +73,7 @@ catches it.
 | The docs build in a job with no environment. No job with the package subkey runs npm. | A package of npm could read the key. | `TestOnlySignBuildAndVexReadThePackageKey`: the job `docs` has no environment and no secret. |
 | A job list of the docs comes from a workflow file, and each job has a heading `### \`<id>\`` in the section "What each job does" of its page, in the order of the file. | A page that describes jobs that the workflow no longer has. | `TestTheJobListsOfTheDocsAreTheJobsOfTheWorkflows`, `mise run generate:check`. |
 | Only the jobs `sign`, `vex` and `build` read the package subkey, each in the environment `github-pages`. | A job that runs code of a component could read the key. | `TestOnlySignBuildAndVexReadThePackageKey`. |
+| A job with no environment reads only variables of the repository. The table of the page `maintain/settings` lists them. | The jobs `test`, `store` and `retest` read the fingerprint of the package subkey from the environment `github-pages`. The value was empty, and each test of a package failed. | `TestAJobWithNoEnvironmentReadsOnlyRepositoryVariables`. |
 | A package passes lintian with the profiles of Debian and Ubuntu with no error and no warning, and rpmlint with no error. Each override (`debian/*.lintian-overrides`) and each filter (`packaging/rpmlintrc`) says why. | A package that the rules of the distribution refuse. | `packaging/deb.sh` and `packaging/rpm.sh`, in the CI job `packages (dry run)`. |
 
 <!-- kit:begin agents -->

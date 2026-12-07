@@ -39,10 +39,10 @@ Each name is the exact name that the workflows read. A wrong name makes a job fa
 | `github-pages` | Environment | `site` | The jobs `sign`, `vex`, `build` and `deploy` |
 | `PK_PACKAGES_SIGNING_KEY` | Secret | Environment `github-pages` | The package subkey, armored |
 | `PK_PACKAGES_SIGNING_PASSPHRASE` | Secret | Environment `github-pages` | The passphrase of the package subkey |
-| `PK_PACKAGES_SIGNING_FINGERPRINT` | Variable | Environment `github-pages` | The fingerprint of the package subkey |
+| `PK_PACKAGES_SIGNING_FINGERPRINT` | Variable | The repository `site` | The fingerprint of the package subkey |
 
-The variable `PK_RELEASE_SIGNING_FINGERPRINT` must also be a variable of the repository `site`.
-The jobs `verify` and `retest` have no environment, so they read the repository variable.
+The jobs `verify`, `test`, `store` and `retest` have no environment. A job with no environment reads only the variables of the repository: the variable of an environment is empty there.
+Thus `PK_RELEASE_SIGNING_FINGERPRINT` must also be a variable of the repository `site`, and `PK_PACKAGES_SIGNING_FINGERPRINT` is a variable of the repository only.
 
 ## 1. Set immutable releases to on
 
@@ -205,12 +205,12 @@ The jobs `sign`, `vex`, `build` and `deploy` use it.
    gh api -X POST "repos/$repo/environments/github-pages/deployment-branch-policies" -f name=main -f type=branch
    ```
 
-2. Add the package subkey.
+2. Add the package subkey, and its fingerprint as a variable of the repository.
 
    ```sh
    gh secret set PK_PACKAGES_SIGNING_KEY --env github-pages -R "$repo" < package-subkey.asc
    gh secret set PK_PACKAGES_SIGNING_PASSPHRASE --env github-pages -R "$repo"
-   gh variable set PK_PACKAGES_SIGNING_FINGERPRINT --env github-pages -R "$repo" --body "$pkg"
+   gh variable set PK_PACKAGES_SIGNING_FINGERPRINT -R "$repo" --body "$pkg"
    ```
 
 3. Add the fingerprint of the release subkey as a variable of the repository.

@@ -54,12 +54,12 @@ Revoke only the subkey that leaked. The other subkey and the primary key stay.
    gpg --armor --export "$fpr" > platform-kit.asc
    ```
 
-6. Export the new secret subkey and put it in the environment. Set the new fingerprint of the subkey in the variable.
+6. Export the new secret subkey and put it in the environment. Set the new fingerprint of the subkey in the variable of the repository.
 
    ```sh
    gpg --armor --export-secret-subkeys "$new"'!' > new-subkey.asc
    gh secret set PK_PACKAGES_SIGNING_KEY --env github-pages -R platform-kit-org/site < new-subkey.asc
-   gh variable set PK_PACKAGES_SIGNING_FINGERPRINT --env github-pages -R platform-kit-org/site --body "$new"
+   gh variable set PK_PACKAGES_SIGNING_FINGERPRINT -R platform-kit-org/site --body "$new"
    shred -u new-subkey.asc
    ```
 
