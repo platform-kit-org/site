@@ -130,3 +130,4 @@ It adds the docs from the artifact and makes one artifact for GitHub Pages.
 ### `deploy`
 
 Deploys the artifact to GitHub Pages. The pages, the repositories and these docs go live in one step.
+It runs each time that `build` succeeds, also when GitHub skips jobs before `build`: a run with no new release deploys the site too.

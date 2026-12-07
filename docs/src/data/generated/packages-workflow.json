@@ -305,7 +305,7 @@
         "build"
       ],
       "level": 8,
-      "condition": "",
+      "condition": "!cancelled() && needs.build.result == 'success'",
       "environment": "github-pages",
       "permissions": [
         "pages: write",
