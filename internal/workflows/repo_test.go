@@ -1,6 +1,7 @@
 package workflows
 
 import (
+	"os"
 	"strings"
 	"testing"
 
@@ -114,6 +115,49 @@ func TestAJobAfterAJobThatRunsAfterSkipsAlsoRunsAfterSkips(t *testing.T) {
 						name, j.ID, id, id, j.ID)
 				}
 			}
+		}
+	}
+}
+
+// repositoryVariables returns the variables that the table of the settings
+// page lists as variables of the repository site.
+func repositoryVariables(t *testing.T) []string {
+	t.Helper()
+	b, err := os.ReadFile("../../docs/src/content/docs/maintain/settings.mdx")
+	require.NoError(t, err)
+	var names []string
+	for _, line := range strings.Split(string(b), "\n") {
+		cells := strings.Split(line, "|")
+		if len(cells) < 5 {
+			continue
+		}
+		name := strings.Trim(strings.TrimSpace(cells[1]), "`")
+		kind, where := strings.TrimSpace(cells[2]), strings.ToLower(cells[3])
+		if strings.HasPrefix(kind, "Variable") && strings.Contains(where, "repository `site`") {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
+// A job with no environment gets only the variables of the repository. A
+// variable of an environment is empty there, and GitHub shows no error.
+// Without this rule, the jobs test, store and retest read the fingerprint of
+// the package subkey from the environment github-pages, and each test of a
+// package failed.
+func TestAJobWithNoEnvironmentReadsOnlyRepositoryVariables(t *testing.T) {
+	repo := repositoryVariables(t)
+	require.Contains(t, repo, "PK_RELEASE_SIGNING_FINGERPRINT", "the table of the settings page")
+	w, err := Read(sources(t), target(t, "packages-workflow"))
+	require.NoError(t, err)
+	for _, j := range w.Jobs {
+		if j.Environment != "" {
+			continue
+		}
+		for _, v := range j.Variables {
+			assert.Contains(t, repo, v,
+				"the job %s has no environment and reads vars.%s. Make %s a variable of the repository site, on the settings page and in the settings of GitHub.",
+				j.ID, v, v)
 		}
 	}
 }
