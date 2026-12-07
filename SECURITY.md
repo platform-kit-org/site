@@ -25,3 +25,14 @@ maintainers answer in the private report.
 ## Supported versions
 
 There is no release. Fixes go to the `main` branch only.
+
+## The OpenPGP key
+
+The packages, the checksums of the releases and the VEX files have
+signatures by subkeys of the platform-kit key. Get the key from
+<https://platform-kit.org/packages/platform-kit.asc>. The fingerprint of
+its primary key must be:
+
+```text
+3CB92C5CCBC97B6B6A2613D409723B587AF9A7E8
+```
