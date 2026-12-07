@@ -98,9 +98,10 @@ func runsAfterSkips(condition string) bool {
 // before it succeeded, also a job that it needs through other jobs. So when a
 // job runs after skipped jobs on purpose, each job that needs it must say so
 // too. Without it, deploy was skipped on each run: build ran, but jobs before
-// build were skipped, because there was no release.
+// build were skipped, because there was no release. In the release workflow,
+// draft was skipped for each component with no image.
 func TestAJobAfterAJobThatRunsAfterSkipsAlsoRunsAfterSkips(t *testing.T) {
-	for _, name := range []string{"packages-workflow"} {
+	for _, name := range []string{"packages-workflow", "release-workflow"} {
 		w, err := Read(sources(t), target(t, name))
 		require.NoError(t, err)
 		for _, j := range w.Jobs {

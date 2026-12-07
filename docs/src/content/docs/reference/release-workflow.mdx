@@ -86,6 +86,7 @@ Saves the Sigstore bundles as files of the release.
 ### `draft`
 
 Makes a draft release with the notes and all files, for a tag that does not exist yet.
+It runs each time that `evidence` succeeds, also when GitHub skips `image`: a component with no image gets a draft too.
 You can read the real release on GitHub before you approve it.
 A new run replaces the draft.
 
