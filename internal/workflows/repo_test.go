@@ -1,8 +1,10 @@
 package workflows
 
 import (
+	"strings"
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -84,4 +86,33 @@ func TestOnlyThePublishJobReadsTheReleaseKey(t *testing.T) {
 		}
 	}
 	require.Empty(t, w.Permissions, "the workflow sets permissions: {} at the top")
+}
+
+// runsAfterSkips reports whether the condition lets a job run after a job
+// before it was skipped or failed.
+func runsAfterSkips(condition string) bool {
+	return strings.Contains(condition, "!cancelled()") || strings.Contains(condition, "always()")
+}
+
+// A job with no !cancelled() or always() in its if runs only when each job
+// before it succeeded, also a job that it needs through other jobs. So when a
+// job runs after skipped jobs on purpose, each job that needs it must say so
+// too. Without it, deploy was skipped on each run: build ran, but jobs before
+// build were skipped, because there was no release.
+func TestAJobAfterAJobThatRunsAfterSkipsAlsoRunsAfterSkips(t *testing.T) {
+	for _, name := range []string{"packages-workflow"} {
+		w, err := Read(sources(t), target(t, name))
+		require.NoError(t, err)
+		for _, j := range w.Jobs {
+			for _, id := range j.Needs {
+				need := w.Job(id)
+				require.NotNil(t, need, id)
+				if runsAfterSkips(need.Condition) {
+					assert.True(t, runsAfterSkips(j.Condition),
+						"%s: the job %s needs %s, which runs after skipped jobs. Add !cancelled() and needs.%s.result == 'success' to the if of %s.",
+						name, j.ID, id, id, j.ID)
+				}
+			}
+		}
+	}
 }

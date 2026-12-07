@@ -534,6 +534,9 @@ jobs:
   deploy:
     name: deploy
     needs: build
+    # build runs after skipped jobs (no release, no VEX run). Without this if,
+    # GitHub skips deploy too.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
