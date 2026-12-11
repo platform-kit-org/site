@@ -1,0 +1,148 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://platform-kit.org/vex/pk-lab.openvex.json",
+  "author": "https://platform-kit.org",
+  "timestamp": "2026-12-11T21:04:40Z",
+  "version": 1,
+  "tooling": "https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck -mode binary",
+  "statements": [
+    {
+      "@id": "https://platform-kit.org/vex/pk-lab.openvex.json#govulncheck-1",
+      "vulnerability": {
+        "@id": "https://pkg.go.dev/vuln/GO-2026-7037",
+        "name": "GO-2026-7037",
+        "description": "Excessive allocations in media type parsing in net/http, net/http/httputil, and mime/multipart",
+        "aliases": [
+          "CVE-2026-97048"
+        ]
+      },
+      "timestamp": "2026-12-11T21:04:40Z",
+      "products": [
+        {
+          "@id": "pkg:golang/github.com/platform-kit-org/lab@v0.1.0",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@v1.27.4"
+            }
+          ]
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "@id": "https://platform-kit.org/vex/pk-lab.openvex.json#govulncheck-2",
+      "vulnerability": {
+        "@id": "https://pkg.go.dev/vuln/GO-2026-7038",
+        "name": "GO-2026-7038",
+        "description": "Excessive memory consumption from unused JSON errors in decoding in encoding/json",
+        "aliases": [
+          "CVE-2026-97050"
+        ]
+      },
+      "timestamp": "2026-12-11T21:04:40Z",
+      "products": [
+        {
+          "@id": "pkg:golang/github.com/platform-kit-org/lab@v0.1.0",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@v1.27.4"
+            }
+          ]
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "@id": "https://platform-kit.org/vex/pk-lab.openvex.json#govulncheck-3",
+      "vulnerability": {
+        "@id": "https://pkg.go.dev/vuln/GO-2026-7039",
+        "name": "GO-2026-7039",
+        "description": "Small field names can pin large Content-Disposition headers in memory in mime/multipart",
+        "aliases": [
+          "CVE-2026-97049"
+        ]
+      },
+      "timestamp": "2026-12-11T21:04:40Z",
+      "products": [
+        {
+          "@id": "pkg:golang/github.com/platform-kit-org/lab@v0.1.0",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@v1.27.4"
+            }
+          ]
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "@id": "https://platform-kit.org/vex/pk-lab.openvex.json#govulncheck-4",
+      "vulnerability": {
+        "@id": "https://pkg.go.dev/vuln/GO-2026-7049",
+        "name": "GO-2026-7049",
+        "description": "HTTPS proxy HTTP/2 connection pooled under target authority in net/http",
+        "aliases": [
+          "CVE-2026-97053"
+        ]
+      },
+      "timestamp": "2026-12-11T21:04:40Z",
+      "products": [
+        {
+          "@id": "pkg:golang/github.com/platform-kit-org/lab@v0.1.0",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@v1.27.4"
+            }
+          ]
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "@id": "https://platform-kit.org/vex/pk-lab.openvex.json#govulncheck-5",
+      "vulnerability": {
+        "@id": "https://pkg.go.dev/vuln/GO-2026-7051",
+        "name": "GO-2026-7051",
+        "description": "Excessive CPU consumption in IDNA processing in net/http",
+        "aliases": [
+          "CVE-2026-97044"
+        ]
+      },
+      "timestamp": "2026-12-11T21:04:40Z",
+      "products": [
+        {
+          "@id": "pkg:golang/github.com/platform-kit-org/lab@v0.1.0",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@v1.27.4"
+            }
+          ]
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "@id": "https://platform-kit.org/vex/pk-lab.openvex.json#govulncheck-6",
+      "vulnerability": {
+        "@id": "https://pkg.go.dev/vuln/GO-2026-7052",
+        "name": "GO-2026-7052",
+        "description": "Excessive CPU usage in ReverseProxy when forwarding many trailers in net/http/httputil",
+        "aliases": [
+          "CVE-2026-97047"
+        ]
+      },
+      "timestamp": "2026-12-11T21:04:40Z",
+      "products": [
+        {
+          "@id": "pkg:golang/github.com/platform-kit-org/lab@v0.1.0",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@v1.27.4"
+            }
+          ]
+        }
+      ],
+      "status": "affected"
+    }
+  ]
+}
